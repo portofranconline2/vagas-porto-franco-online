@@ -14,3 +14,7 @@ next-env.d.ts
 npm-debug.log*
 .DS_Store
 coverage/
+
+# testes
+test-results/
+playwright-report/

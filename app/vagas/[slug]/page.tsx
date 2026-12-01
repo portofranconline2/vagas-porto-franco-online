@@ -56,10 +56,24 @@ function TextBlock({ title, text }: { title: string; text: string | null }) {
   );
 }
 
-export default async function JobDetailPage({ params }: { params: Params }) {
+const ERROS_CANDIDATURA: Record<string, string> = {
+  "ja-candidatado": "Você já se candidatou a esta vaga.",
+  "nao-foi-possivel": "Não foi possível enviar sua candidatura agora. Tente novamente.",
+  servico: "Serviço indisponível no momento.",
+};
+
+export default async function JobDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Params;
+  searchParams: Promise<{ erro?: string }>;
+}) {
   const { slug } = await params;
+  const { erro } = await searchParams;
   const job = await getJobBySlug(slug);
   if (!job) notFound();
+  const erroCandidatura = erro ? ERROS_CANDIDATURA[erro] : undefined;
 
   const user = await getCurrentUser();
   const salary = formatSalaryRange(job.salary_min, job.salary_max);
@@ -116,6 +130,9 @@ export default async function JobDetailPage({ params }: { params: Params }) {
 
       <aside className="flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
         <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          {erroCandidatura && (
+            <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm font-medium text-red-900">{erroCandidatura}</p>
+          )}
           {user?.role === "candidate" ? (
             <form action={applyToJobAction} className="flex flex-col gap-3">
               <input type="hidden" name="job_id" value={job.id} />
