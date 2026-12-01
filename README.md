@@ -71,8 +71,8 @@ As migrations são versionadas e idempotentes (podem ser executadas mais de uma 
 
 1. `001_initial_schema.sql`: tabelas do domínio, índices e triggers de `updated_at`.
    Não altera as tabelas existentes (`perfis`, `app_docs`, `app_docs_historico`).
-2. `002_auth_policies.sql`: funções de papel (`is_admin`, `owns_company`), criação automática de
-   perfil como candidato, guardas de colunas sensíveis, RLS em todas as tabelas, buckets de Storage.
+2. `002_auth_policies.sql`: funções de papel (`is_admin`, `owns_company`), `ensure_my_profile` (cria o perfil de candidato após o login), 
+   guardas de colunas sensíveis, RLS em todas as tabelas, buckets de Storage. Não há trigger em `auth.users`: ele é compartilhado com o sistema existente.
 3. `003_seed_reference_data.sql`: cidades e categorias iniciais (dados reais da especificação).
 4. `004_public_stats.sql`: função `public_stats()` com contagens agregadas (sem dado pessoal).
 
@@ -94,7 +94,7 @@ Não tenho acesso ao projeto Supabase a partir deste ambiente. Por isso validei 
 Postgres local (PGlite), com stubs mínimos de `auth` e `storage`:
 
 - As 4 migrations executam sem erro, e a re-execução também (idempotência).
-- 16 cenários de permissão passaram: anônimo, candidato, empresa e admin tentando operações
+- 16 cenários de permissão e o isolamento de `auth.users` passaram: anônimo, candidato, empresa e admin tentando operações
   proibidas (auto-aprovação, virar admin, candidatura duplicada, destaque pela empresa etc.).
 
 **Ainda falta** executar no projeto Supabase real e testar o fluxo de login com o Auth do Supabase.

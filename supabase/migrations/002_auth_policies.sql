@@ -30,31 +30,31 @@ as $$
   );
 $$;
 
--- ---------- Novo usuário: sempre candidato (nunca admin pelo cliente) ----------
-create or replace function public.handle_new_user()
-returns trigger
+-- ---------- Perfil do candidato criado pelo próprio app (sem trigger em auth.users) ----------
+-- Não há trigger global em auth.users: ele é compartilhado com o sistema já existente.
+-- O app chama esta função após o login. Sempre cria papel 'candidate' (nunca admin).
+create or replace function public.ensure_my_profile(p_full_name text default '')
+returns void
 language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  v_uid uuid := (select auth.uid());
 begin
+  if v_uid is null then
+    raise exception 'Faça login para continuar';
+  end if;
+
   insert into public.profiles (id, role, full_name)
-  values (
-    new.id,
-    'candidate',
-    coalesce(new.raw_user_meta_data ->> 'full_name', '')
-  )
+  values (v_uid, 'candidate', left(coalesce(p_full_name, ''), 120))
   on conflict (id) do nothing;
 
-  insert into public.candidate_profiles (profile_id) values (new.id) on conflict do nothing;
-  return new;
+  insert into public.candidate_profiles (profile_id) values (v_uid) on conflict do nothing;
 end;
 $$;
 
-drop trigger if exists on_auth_user_created on auth.users;
-create trigger on_auth_user_created
-  after insert on auth.users
-  for each row execute function public.handle_new_user();
+grant execute on function public.ensure_my_profile(text) to authenticated;
 
 -- ---------- Guardas de colunas sensíveis ----------
 -- Usuário comum não altera papel, status, verificação ou destaque.
