@@ -131,3 +131,31 @@ pasta não interfere nele porque tem `package.json` e build próprios.
 - Novas cidades e categorias: inserir na tabela pelo SQL Editor (depois o painel admin).
 - Ao mudar a lista de cidades/categorias em `lib/reference.ts`, manter os mesmos slugs do banco.
 - Arquivos com mais de 500 linhas devem ser divididos.
+
+## Painel do administrador (`/admin`)
+
+O admin altera pelo site: textos da tela inicial, foto de fundo, logo, cores do tema, bloco de divulgação da marca `@portofranco.online`, aprovação e destaque de vagas, e aprovação de empresas. Todas as ações são registradas em `admin_actions`.
+
+### Como criar o primeiro administrador (uma vez)
+
+1. No Supabase, em **Authentication → Users → Add user → Create new user**: informe o e-mail e uma senha, e marque **Auto Confirm User**.
+2. Rode o site (`npm run dev`) e abra `http://localhost:3000/entrar`. Entre com esse e-mail e senha. Isso cria o perfil de candidato.
+3. No **SQL Editor** do Supabase, troque o e-mail e rode:
+
+```sql
+update public.profiles
+set role = 'admin'
+where id = (select id from auth.users where email = 'SEU-EMAIL-AQUI');
+```
+
+4. Entre de novo em `/entrar`. Você cai em `/admin`.
+
+### Migration 005
+
+Rode `005_site_content.sql` no SQL Editor (depois da 004). Ela cria o bucket `site-media` para as fotos e os valores padrão do conteúdo. Não altera nenhum objeto existente.
+
+### Segurança
+
+- O papel de admin é verificado no banco (RLS). Esconder o link não basta, e o servidor confere a cada ação.
+- Textos, cores e links são validados no servidor. Links `javascript:` e `data:` são bloqueados.
+- Fotos: PNG, JPG ou WEBP, até 5 MB, e só o admin envia.

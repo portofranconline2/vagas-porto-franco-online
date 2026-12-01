@@ -1,30 +1,46 @@
 @import "tailwindcss";
 
-/* Tokens de marca (cores extraídas da logo oficial em Marca/) */
+/* Cores do tema vêm de variáveis CSS. O admin altera os valores no painel,
+   e o layout injeta os valores salvos no <html>. Os padrões são da logo oficial (Marca/). */
 @theme {
-  --color-brand-blue: #0479a6;
-  --color-brand-blue-dark: #035a7c;
-  --color-brand-green: #00d48a;
-  --color-brand-green-dark: #00a86d;
-  --color-ink: #0b2a3c;
+  --color-brand-blue: var(--brand-blue);
+  --color-brand-blue-dark: var(--brand-blue-dark);
+  --color-brand-green: var(--brand-green);
+  --color-brand-green-dark: var(--brand-green-dark);
+  --color-ink: var(--ink);
   --color-muted: #5b7083;
-  --color-surface: #f5f9fb;
+  --color-surface: var(--surface);
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 :root {
   color-scheme: light;
+  --brand-blue: #0479a6;
+  --brand-blue-dark: #035a7c;
+  --brand-green: #00d48a;
+  --brand-green-dark: #00a86d;
+  --ink: #0b2a3c;
+  --surface: #f5f9fb;
 }
 
 body {
-  background: var(--color-surface);
-  color: var(--color-ink);
+  background: var(--surface);
+  color: var(--ink);
 }
 
 /* Foco visível para navegação por teclado */
 :focus-visible {
-  outline: 3px solid var(--color-brand-green);
+  outline: 3px solid var(--brand-green);
   outline-offset: 2px;
+}
+
+/* Entrada suave das telas (transição entre páginas) */
+@keyframes pf-fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.pf-enter {
+  animation: pf-fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Respeita quem prefere menos movimento */

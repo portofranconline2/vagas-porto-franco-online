@@ -24,7 +24,7 @@ export function Header() {
             Para empresas
           </Link>
           <Link
-            href="/cadastro"
+            href="/entrar"
             className="rounded-lg bg-brand-blue px-3 py-2 text-white shadow-sm hover:bg-brand-blue-dark"
           >
             Entrar

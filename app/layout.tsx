@@ -2,7 +2,10 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { PageTransition } from "@/components/PageTransition";
 import { getSiteUrl } from "@/lib/env";
+import { themeVars } from "@/lib/theme-vars";
+import { getSiteContent } from "@/services/content";
 import "./globals.css";
 
 const siteUrl = getSiteUrl();
@@ -38,9 +41,10 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+  const content = await getSiteContent();
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" style={themeVars(content.theme)}>
       <body className="min-h-screen font-sans antialiased">
         <a
           href="#conteudo"
@@ -50,7 +54,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         </a>
         <Header />
         <main id="conteudo" className="mx-auto w-full max-w-6xl px-4 pb-16 pt-6 sm:pt-10">
-          {children}
+          <PageTransition>{children}</PageTransition>
         </main>
         <Footer />
       </body>
