@@ -21,7 +21,7 @@ function listColumns(opts: { city?: boolean; category?: boolean } = {}): string 
 
 const DETAIL_COLUMNS = `${listColumns()},
   description, responsibilities, requirements, benefits, education_level, experience,
-  positions, created_at
+  positions, created_at, company_id
 `;
 
 function publicClient() {

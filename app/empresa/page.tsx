@@ -1,0 +1,117 @@
+import Link from "next/link";
+import { requireRole } from "@/lib/session";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { formatDate } from "@/lib/format";
+
+export const dynamic = "force-dynamic";
+
+const COMPANY_STATUS: Record<string, string> = {
+  PENDENTE: "Em análise pela equipe",
+  APROVADA: "Aprovada: suas vagas aparecem no site",
+  VERIFIED: "Verificada: suas vagas aparecem no site com o selo",
+  REJEITADA: "Não aprovada. Fale com a equipe.",
+  SUSPENSA: "Suspensa. Fale com a equipe.",
+};
+
+const JOB_STATUS: Record<string, string> = {
+  PENDING: "Aguardando aprovação",
+  APPROVED: "Publicada",
+  PAUSED: "Pausada",
+  CLOSED: "Encerrada",
+  REJECTED: "Rejeitada",
+  CHANGES_REQUESTED: "Ajustes pedidos",
+  SUSPENDED: "Suspensa",
+};
+
+const MENSAGENS: Record<string, string> = {
+  cadastro: "Empresa enviada para análise.",
+  vaga: "Vaga enviada. Ela aparece no site depois da aprovação da equipe.",
+};
+
+export default async function EmpresaPage({ searchParams }: { searchParams: Promise<{ ok?: string }> }) {
+  const user = await requireRole("/empresa", ["company", "admin"]);
+  const { ok } = await searchParams;
+  const supabase = await createSupabaseServerClient();
+
+  const { data: company } = supabase
+    ? await supabase.from("companies").select("id, trade_name, status").maybeSingle()
+    : { data: null };
+
+  if (!company) {
+    return (
+      <div className="mx-auto flex max-w-xl flex-col items-center gap-4 rounded-2xl bg-white p-8 text-center shadow-sm ring-1 ring-slate-200">
+        <h1 className="text-2xl font-extrabold text-ink">Ainda não há uma empresa cadastrada</h1>
+        <p className="text-sm text-muted">Cadastre sua empresa para começar a publicar vagas.</p>
+        <Link href="/empresa/cadastro" className="rounded-xl bg-brand-blue px-5 py-3 font-semibold text-white hover:bg-brand-blue-dark">Cadastrar empresa</Link>
+      </div>
+    );
+  }
+
+  const [{ data: jobs }, { count: candidaturas }, { data: recentes }] = await Promise.all([
+    supabase!.from("jobs").select("id, title, status, published_at, created_at").eq("company_id", company.id).order("created_at", { ascending: false }).limit(50),
+    supabase!.from("applications").select("id", { count: "exact", head: true }).eq("company_id", company.id),
+    supabase!.from("applications").select("id, status, created_at, job:jobs(title)").eq("company_id", company.id).order("created_at", { ascending: false }).limit(20),
+  ]);
+
+  const msg = ok ? MENSAGENS[ok] : undefined;
+
+  return (
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-widest text-brand-blue-dark">Painel da empresa</p>
+          <h1 className="text-2xl font-extrabold text-ink">{company.trade_name}</h1>
+          <p className="mt-1 text-sm text-muted">{COMPANY_STATUS[company.status] ?? company.status}</p>
+        </div>
+        <Link href="/empresa/vagas/nova" className="rounded-xl bg-brand-green px-5 py-3 text-sm font-bold text-ink hover:bg-brand-green-dark hover:text-white">
+          Publicar nova vaga
+        </Link>
+      </div>
+
+      {msg && <p role="status" className="rounded-lg bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900">{msg}</p>}
+      {user.role === "admin" && <p className="text-xs text-muted">Visualização de administrador.</p>}
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200"><p className="text-xs text-muted">Vagas</p><p className="mt-1 text-3xl font-extrabold text-brand-blue-dark">{(jobs ?? []).length}</p></div>
+        <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200"><p className="text-xs text-muted">Candidaturas</p><p className="mt-1 text-3xl font-extrabold text-brand-blue-dark">{candidaturas ?? 0}</p></div>
+        <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200"><p className="text-xs text-muted">Publicadas</p><p className="mt-1 text-3xl font-extrabold text-brand-blue-dark">{(jobs ?? []).filter((j) => j.status === "APPROVED").length}</p></div>
+      </div>
+
+      <section aria-labelledby="vagas-titulo" className="flex flex-col gap-3">
+        <h2 id="vagas-titulo" className="text-lg font-bold text-ink">Minhas vagas</h2>
+        {(jobs ?? []).length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-muted">Nenhuma vaga publicada ainda.</p>
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {(jobs ?? []).map((j) => (
+              <li key={j.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+                <span className="font-semibold text-ink">{j.title}</span>
+                <span className="text-sm text-muted">{JOB_STATUS[j.status] ?? j.status} · {formatDate(j.created_at)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section aria-labelledby="cand-titulo" className="flex flex-col gap-3">
+        <h2 id="cand-titulo" className="text-lg font-bold text-ink">Candidaturas recentes</h2>
+        <p className="text-xs text-muted">Os dados pessoais dos candidatos só serão exibidos após definirmos a regra de privacidade (LGPD).</p>
+        {(recentes ?? []).length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-muted">Nenhuma candidatura recebida ainda.</p>
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {(recentes ?? []).map((a) => {
+              const job = a.job as unknown as { title: string } | null;
+              return (
+                <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+                  <span className="font-semibold text-ink">{job?.title ?? "Vaga"}</span>
+                  <span className="text-sm text-muted">{a.status} · {formatDate(a.created_at)}</span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { signInAction } from "@/app/entrar/actions";
 
 export const metadata: Metadata = {
@@ -9,14 +10,21 @@ export const metadata: Metadata = {
 const MENSAGENS: Record<string, string> = {
   dados: "Informe e-mail e senha.",
   credenciais: "E-mail ou senha incorretos.",
-  "sem-permissao": "Esta conta não tem permissão de administrador.",
+  "sem-permissao": "Esta conta não tem permissão para esta área.",
   login: "Entre para acessar esta área.",
+  candidatura: "Entre ou crie sua conta para se candidatar à vaga.",
+  "confirmar-email": "Enviamos um link de confirmação para o seu e-mail. Confirme e depois entre aqui.",
   configuracao: "Serviço indisponível no momento.",
 };
 
-export default async function EntrarPage({ searchParams }: { searchParams: Promise<{ motivo?: string }> }) {
-  const { motivo } = await searchParams;
+export default async function EntrarPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ motivo?: string; next?: string; vaga?: string }>;
+}) {
+  const { motivo, next, vaga } = await searchParams;
   const aviso = motivo ? MENSAGENS[motivo] : undefined;
+  const destino = next ?? (vaga ? `/vagas/${vaga}` : undefined);
 
   return (
     <div className="mx-auto flex max-w-md flex-col gap-6 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8">
@@ -30,6 +38,7 @@ export default async function EntrarPage({ searchParams }: { searchParams: Promi
       )}
 
       <form action={signInAction} className="flex flex-col gap-4">
+        {destino && <input type="hidden" name="next" value={destino} />}
         <div className="flex flex-col gap-1.5">
           <label htmlFor="email" className="text-sm font-semibold text-ink">E-mail</label>
           <input id="email" name="email" type="email" required autoComplete="email" maxLength={120}
@@ -44,6 +53,10 @@ export default async function EntrarPage({ searchParams }: { searchParams: Promi
           Entrar
         </button>
       </form>
+
+      <p className="text-center text-sm text-muted">
+        Não tem conta? <Link href="/cadastro" className="font-semibold text-brand-blue-dark hover:underline">Criar conta de candidato</Link>
+      </p>
     </div>
   );
 }

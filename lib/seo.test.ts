@@ -37,6 +37,7 @@ const base: JobDetail = {
   experience: null,
   positions: 2,
   created_at: "2026-11-29T12:00:00.000Z",
+  company_id: "22222222-2222-2222-2222-222222222222",
 };
 
 describe("buildJobPostingJsonLd", () => {

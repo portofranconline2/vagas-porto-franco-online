@@ -1,19 +1,67 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EmptyState } from "@/components/EmptyState";
+import { signUpCandidateAction } from "@/app/cadastro/actions";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
-  title: "Cadastro de candidato",
+  title: "Criar conta de candidato",
+  description: "Crie sua conta, cadastre seu currículo e candidate-se às vagas de Porto Franco e região.",
   robots: { index: false, follow: false },
 };
 
-/** Placeholder: o cadastro com autenticação Supabase ainda não foi implementado nesta etapa. */
-export default function CadastroPage() {
+export const dynamic = "force-dynamic";
+
+const ERROS: Record<string, string> = {
+  nome: "Informe seu nome completo.",
+  email: "Informe um e-mail válido.",
+  senha: "A senha precisa ter pelo menos 8 caracteres.",
+  servico: "Serviço indisponível no momento.",
+};
+
+const field = "h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-base text-ink focus:border-brand-blue";
+const label = "text-xs font-semibold uppercase tracking-wide text-muted";
+
+export default async function CadastroPage({ searchParams }: { searchParams: Promise<{ erro?: string }> }) {
+  const { erro } = await searchParams;
+  const supabase = await createSupabaseServerClient();
+  const { data: cities } = supabase ? await supabase.from("cities").select("id, name, state").order("name") : { data: [] };
+  const msg = erro ? ERROS[erro] ?? erro : undefined;
+
   return (
-    <EmptyState
-      title="Cadastro de candidato em desenvolvimento"
-      text="O cadastro, o perfil e o envio de currículo serão liberados na próxima etapa. Enquanto isso, você já pode pesquisar as vagas abertas."
-      action={<Link href="/vagas" className="rounded-lg bg-brand-blue px-4 py-2 text-sm font-semibold text-white">Ver vagas abertas</Link>}
-    />
+    <div className="mx-auto flex max-w-xl flex-col gap-6 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8">
+      <div>
+        <h1 className="text-2xl font-extrabold text-ink">Criar conta de candidato</h1>
+        <p className="mt-1 text-sm text-muted">Leva menos de um minuto. Depois você candidata-se às vagas com um clique.</p>
+      </div>
+
+      {msg && <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm font-medium text-red-900">{msg}</p>}
+
+      <form action={signUpCandidateAction} className="grid gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-1.5 sm:col-span-2"><label className={label} htmlFor="full_name">Nome completo</label>
+          <input id="full_name" name="full_name" required maxLength={120} autoComplete="name" className={field} /></div>
+        <div className="flex flex-col gap-1.5 sm:col-span-2"><label className={label} htmlFor="email">E-mail</label>
+          <input id="email" name="email" type="email" required maxLength={120} autoComplete="email" className={field} /></div>
+        <div className="flex flex-col gap-1.5 sm:col-span-2"><label className={label} htmlFor="password">Senha (mínimo 8 caracteres)</label>
+          <input id="password" name="password" type="password" required minLength={8} autoComplete="new-password" className={field} /></div>
+        <div className="flex flex-col gap-1.5"><label className={label} htmlFor="phone">Telefone</label>
+          <input id="phone" name="phone" type="tel" maxLength={20} autoComplete="tel" className={field} /></div>
+        <div className="flex flex-col gap-1.5"><label className={label} htmlFor="whatsapp">WhatsApp</label>
+          <input id="whatsapp" name="whatsapp" type="tel" maxLength={20} className={field} /></div>
+        <div className="flex flex-col gap-1.5 sm:col-span-2"><label className={label} htmlFor="city_id">Cidade</label>
+          <select id="city_id" name="city_id" className={field}>
+            <option value="">Escolha sua cidade</option>
+            {(cities ?? []).map((c) => <option key={c.id} value={c.id}>{c.name} - {c.state}</option>)}
+          </select></div>
+
+        <p className="text-xs text-muted sm:col-span-2">
+          Ao criar a conta você concorda com os <Link href="/termos" className="font-semibold text-brand-blue-dark hover:underline">Termos de Uso</Link> e a <Link href="/privacidade" className="font-semibold text-brand-blue-dark hover:underline">Política de Privacidade</Link>.
+        </p>
+        <button type="submit" className="h-12 rounded-xl bg-brand-green text-base font-bold text-ink transition hover:bg-brand-green-dark hover:text-white sm:col-span-2">
+          Criar conta
+        </button>
+      </form>
+
+      <p className="text-sm text-muted">Já tem conta? <Link href="/entrar" className="font-semibold text-brand-blue-dark hover:underline">Entrar</Link></p>
+    </div>
   );
 }

@@ -59,4 +59,5 @@ export interface JobDetail extends JobListItem {
   experience: string | null;
   positions: number;
   created_at: string;
+  company_id: string;
 }

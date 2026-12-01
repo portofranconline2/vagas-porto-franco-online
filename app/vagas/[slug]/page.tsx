@@ -6,6 +6,8 @@ import { formatDate, formatSalaryRange } from "@/lib/format";
 import { getSiteUrl } from "@/lib/env";
 import { buildJobPostingJsonLd } from "@/lib/seo";
 import { CONTRACT_OPTIONS, WORK_MODEL_OPTIONS } from "@/lib/search";
+import { applyToJobAction } from "@/app/candidato/actions";
+import { getCurrentUser } from "@/lib/auth";
 import { getJobBySlug } from "@/services/jobs";
 
 export const revalidate = 300;
@@ -59,6 +61,7 @@ export default async function JobDetailPage({ params }: { params: Params }) {
   const job = await getJobBySlug(slug);
   if (!job) notFound();
 
+  const user = await getCurrentUser();
   const salary = formatSalaryRange(job.salary_min, job.salary_max);
   const url = `${getSiteUrl()}/vagas/${job.slug}`;
   const jsonLd = buildJobPostingJsonLd(job);
@@ -113,13 +116,29 @@ export default async function JobDetailPage({ params }: { params: Params }) {
 
       <aside className="flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
         <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <Link
-            href={`/cadastro?vaga=${job.slug}`}
-            className="flex h-12 items-center justify-center rounded-xl bg-brand-green text-base font-bold text-ink hover:bg-brand-green-dark hover:text-white"
-          >
-            Candidatar-se
-          </Link>
-          <p className="text-center text-xs text-muted">Você precisa de uma conta de candidato para se candidatar.</p>
+          {user?.role === "candidate" ? (
+            <form action={applyToJobAction} className="flex flex-col gap-3">
+              <input type="hidden" name="job_id" value={job.id} />
+              <input type="hidden" name="company_id" value={job.company_id} />
+              <input type="hidden" name="slug" value={job.slug} />
+              <label htmlFor="mensagem" className="text-xs font-semibold uppercase tracking-wide text-muted">Mensagem para a empresa (opcional)</label>
+              <textarea id="mensagem" name="message" maxLength={1000} rows={3} className="rounded-xl border border-slate-200 bg-surface p-3 text-sm focus:border-brand-blue" />
+              <button type="submit" className="flex h-12 items-center justify-center rounded-xl bg-brand-green text-base font-bold text-ink hover:bg-brand-green-dark hover:text-white">
+                Candidatar-se
+              </button>
+              <p className="text-center text-xs text-muted">Seu currículo cadastrado é enviado junto. Você acompanha tudo em Minha área.</p>
+            </form>
+          ) : (
+            <>
+              <Link
+                href={user ? "/candidato" : `/entrar?motivo=candidatura&vaga=${job.slug}`}
+                className="flex h-12 items-center justify-center rounded-xl bg-brand-green text-base font-bold text-ink hover:bg-brand-green-dark hover:text-white"
+              >
+                {user ? "Abrir minha área" : "Entrar para se candidatar"}
+              </Link>
+              <p className="text-center text-xs text-muted">Você precisa de uma conta de candidato para se candidatar.</p>
+            </>
+          )}
         </div>
 
         <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
