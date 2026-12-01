@@ -1,0 +1,17 @@
+import type { MetadataRoute } from "next";
+import { getSiteUrl } from "@/lib/env";
+
+/** Áreas privadas (painéis, login e currículos) ficam fora do índice de busca. */
+export default function robots(): MetadataRoute.Robots {
+  return {
+    rules: [
+      {
+        userAgent: "*",
+        allow: "/",
+        disallow: ["/candidato", "/empresa", "/admin", "/api/", "/cadastro", "/login"],
+      },
+    ],
+    sitemap: `${getSiteUrl()}/sitemap.xml`,
+    host: getSiteUrl(),
+  };
+}
