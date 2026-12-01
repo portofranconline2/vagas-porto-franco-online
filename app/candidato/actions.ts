@@ -36,6 +36,8 @@ export async function applyToJobAction(formData: FormData) {
     candidate_id: user.id,
     resume_path: profile?.resume_path ?? null,
     message: cleanText(text(formData, "message"), 1000) || null,
+    // Autorização explícita e por candidatura: sem marcar, a empresa não vê nome nem WhatsApp.
+    contact_consent: text(formData, "contact_consent") === "on",
   });
 
   if (error) {

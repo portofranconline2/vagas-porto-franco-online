@@ -23,10 +23,37 @@ const JOB_STATUS: Record<string, string> = {
   SUSPENDED: "Suspensa",
 };
 
+const APP_STATUS: Record<string, string> = {
+  ENVIADA: "Enviada",
+  EM_ANALISE: "Em análise",
+  PRE_SELECIONADO: "Pré-selecionado",
+  ENTREVISTA: "Entrevista",
+  APROVADO: "Aprovado",
+  REJEITADO: "Não selecionado",
+};
+
 const MENSAGENS: Record<string, string> = {
   cadastro: "Empresa enviada para análise.",
   vaga: "Vaga enviada. Ela aparece no site depois da aprovação da equipe.",
 };
+
+/** Link direto para o WhatsApp do candidato (só com dígitos, código do Brasil). */
+function whatsappLink(raw: string | null): string | null {
+  if (!raw) return null;
+  const digits = raw.replace(/\D/g, "");
+  if (digits.length < 10) return null;
+  return `https://wa.me/${digits.startsWith("55") ? digits : `55${digits}`}`;
+}
+
+interface CompanyApplication {
+  id: string;
+  job_title: string;
+  status: string;
+  created_at: string;
+  contact_consent: boolean;
+  candidate_name: string | null;
+  candidate_whatsapp: string | null;
+}
 
 export default async function EmpresaPage({ searchParams }: { searchParams: Promise<{ ok?: string }> }) {
   const user = await requireRole("/empresa", ["company", "admin"]);
@@ -47,12 +74,13 @@ export default async function EmpresaPage({ searchParams }: { searchParams: Prom
     );
   }
 
-  const [{ data: jobs }, { count: candidaturas }, { data: recentes }] = await Promise.all([
-    supabase!.from("jobs").select("id, title, status, published_at, created_at").eq("company_id", company.id).order("created_at", { ascending: false }).limit(50),
-    supabase!.from("applications").select("id", { count: "exact", head: true }).eq("company_id", company.id),
-    supabase!.from("applications").select("id, status, created_at, job:jobs(title)").eq("company_id", company.id).order("created_at", { ascending: false }).limit(20),
+  const [{ data: jobs }, { data: apps }] = await Promise.all([
+    supabase!.from("jobs").select("id, title, status, created_at").eq("company_id", company.id).order("created_at", { ascending: false }).limit(50),
+    supabase!.rpc("company_applications", { p_company_id: company.id }),
   ]);
 
+  const candidaturas = (apps ?? []) as CompanyApplication[];
+  const recentes = candidaturas.slice(0, 30);
   const msg = ok ? MENSAGENS[ok] : undefined;
 
   return (
@@ -73,7 +101,7 @@ export default async function EmpresaPage({ searchParams }: { searchParams: Prom
 
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200"><p className="text-xs text-muted">Vagas</p><p className="mt-1 text-3xl font-extrabold text-brand-blue-dark">{(jobs ?? []).length}</p></div>
-        <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200"><p className="text-xs text-muted">Candidaturas</p><p className="mt-1 text-3xl font-extrabold text-brand-blue-dark">{candidaturas ?? 0}</p></div>
+        <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200"><p className="text-xs text-muted">Candidaturas</p><p className="mt-1 text-3xl font-extrabold text-brand-blue-dark">{candidaturas.length}</p></div>
         <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200"><p className="text-xs text-muted">Publicadas</p><p className="mt-1 text-3xl font-extrabold text-brand-blue-dark">{(jobs ?? []).filter((j) => j.status === "APPROVED").length}</p></div>
       </div>
 
@@ -94,18 +122,34 @@ export default async function EmpresaPage({ searchParams }: { searchParams: Prom
       </section>
 
       <section aria-labelledby="cand-titulo" className="flex flex-col gap-3">
-        <h2 id="cand-titulo" className="text-lg font-bold text-ink">Candidaturas recentes</h2>
-        <p className="text-xs text-muted">Os dados pessoais dos candidatos só serão exibidos após definirmos a regra de privacidade (LGPD).</p>
-        {(recentes ?? []).length === 0 ? (
+        <h2 id="cand-titulo" className="text-lg font-bold text-ink">Candidaturas recebidas</h2>
+        <p className="text-xs text-muted">
+          Nome e WhatsApp aparecem só quando o candidato autorizou o contato naquela vaga. O currículo não fica disponível aqui.
+        </p>
+        {recentes.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-muted">Nenhuma candidatura recebida ainda.</p>
         ) : (
           <ul className="flex flex-col gap-2">
-            {(recentes ?? []).map((a) => {
-              const job = a.job as unknown as { title: string } | null;
+            {recentes.map((a) => {
+              const wa = a.contact_consent ? whatsappLink(a.candidate_whatsapp) : null;
               return (
-                <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-                  <span className="font-semibold text-ink">{job?.title ?? "Vaga"}</span>
-                  <span className="text-sm text-muted">{a.status} · {formatDate(a.created_at)}</span>
+                <li key={a.id} className="flex flex-col gap-2 rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-ink">{a.job_title}</p>
+                    <p className="text-sm text-muted">{APP_STATUS[a.status] ?? a.status} · {formatDate(a.created_at)}</p>
+                  </div>
+                  {a.contact_consent ? (
+                    <div className="flex flex-wrap items-center gap-2 text-sm">
+                      <span className="font-semibold text-ink">{a.candidate_name ?? "Candidato"}</span>
+                      {wa && (
+                        <a href={wa} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-brand-green px-3 py-2 text-xs font-bold text-ink hover:bg-brand-green-dark hover:text-white">
+                          Chamar no WhatsApp
+                        </a>
+                      )}
+                    </div>
+                  ) : (
+                    <span className="text-xs text-muted">Contato não autorizado pelo candidato</span>
+                  )}
                 </li>
               );
             })}

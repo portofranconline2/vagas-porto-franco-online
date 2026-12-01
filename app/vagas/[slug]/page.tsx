@@ -123,6 +123,10 @@ export default async function JobDetailPage({ params }: { params: Params }) {
               <input type="hidden" name="slug" value={job.slug} />
               <label htmlFor="mensagem" className="text-xs font-semibold uppercase tracking-wide text-muted">Mensagem para a empresa (opcional)</label>
               <textarea id="mensagem" name="message" maxLength={1000} rows={3} className="rounded-xl border border-slate-200 bg-surface p-3 text-sm focus:border-brand-blue" />
+              <label className="flex items-start gap-3 rounded-xl bg-surface p-3 text-xs text-ink">
+                <input type="checkbox" name="contact_consent" className="mt-0.5 h-4 w-4 accent-brand-blue" />
+                <span>Autorizo a empresa a ver meu <strong>nome e WhatsApp</strong> nesta candidatura. Meu currículo continua privado.</span>
+              </label>
               <button type="submit" className="flex h-12 items-center justify-center rounded-xl bg-brand-green text-base font-bold text-ink hover:bg-brand-green-dark hover:text-white">
                 Candidatar-se
               </button>

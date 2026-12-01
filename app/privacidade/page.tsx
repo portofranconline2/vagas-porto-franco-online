@@ -20,6 +20,7 @@ export default function PrivacidadePage() {
 
       <h2 className="text-xl font-bold text-ink">Quem vê seus dados</h2>
       <p>Seu currículo é privado: não fica público na internet. Ele só é visto por uma empresa quando você se candidata a uma vaga dela. Seus dados pessoais não são exibidos publicamente. As estatísticas do site são sempre agregadas.</p>
+      <p>Nome e WhatsApp só são enviados a uma empresa quando você marca a autorização na candidatura daquela vaga. Você pode deixar de marcar, e nesse caso a empresa não recebe esses dados. Ao se candidatar, a autorização vale só para aquela vaga.</p>
 
       <h2 className="text-xl font-bold text-ink">Seus direitos</h2>
       <p>Você pode consultar, corrigir, exportar e excluir seus dados a qualquer momento, inclusive excluir sua conta. Solicitações podem ser feitas pelo canal de contato indicado no site.</p>
