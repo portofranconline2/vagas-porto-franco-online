@@ -208,7 +208,7 @@ declare r record;
 begin
   for r in
     select schemaname, tablename, policyname from pg_policies
-    where schemaname = 'public'
+    where schemaname = 'public' and policyname like 'vpf\_%'
       and tablename in ('profiles','cities','job_categories','companies','company_documents','candidate_profiles',
         'candidate_experiences','candidate_education','candidate_skills','jobs','applications','saved_jobs',
         'notifications','reports','admin_actions','featured_jobs','settings')
@@ -218,52 +218,52 @@ begin
 end $$;
 
 -- profiles
-create policy profiles_select on public.profiles for select to authenticated
+create policy vpf_profiles_select on public.profiles for select to authenticated
   using (id = (select auth.uid()) or (select public.is_admin()));
-create policy profiles_insert on public.profiles for insert to authenticated
+create policy vpf_profiles_insert on public.profiles for insert to authenticated
   with check (id = (select auth.uid()) and role = 'candidate');
-create policy profiles_update on public.profiles for update to authenticated
+create policy vpf_profiles_update on public.profiles for update to authenticated
   using (id = (select auth.uid()) or (select public.is_admin()))
   with check (id = (select auth.uid()) or (select public.is_admin()));
 
 -- cidades e categorias: leitura pública, escrita só admin
-create policy cities_read on public.cities for select to anon, authenticated using (true);
-create policy cities_admin on public.cities for all to authenticated
+create policy vpf_cities_read on public.cities for select to anon, authenticated using (true);
+create policy vpf_cities_admin on public.cities for all to authenticated
   using ((select public.is_admin())) with check ((select public.is_admin()));
-create policy categories_read on public.job_categories for select to anon, authenticated using (true);
-create policy categories_admin on public.job_categories for all to authenticated
+create policy vpf_categories_read on public.job_categories for select to anon, authenticated using (true);
+create policy vpf_categories_admin on public.job_categories for all to authenticated
   using ((select public.is_admin())) with check ((select public.is_admin()));
 
 -- empresas: públicas só quando aprovadas; dono vê e edita a sua; admin tudo
-create policy companies_public_read on public.companies for select to anon, authenticated
+create policy vpf_companies_public_read on public.companies for select to anon, authenticated
   using (status in ('APROVADA', 'VERIFIED'));
-create policy companies_owner_read on public.companies for select to authenticated
+create policy vpf_companies_owner_read on public.companies for select to authenticated
   using (owner_id = (select auth.uid()));
-create policy companies_owner_update on public.companies for update to authenticated
+create policy vpf_companies_owner_update on public.companies for update to authenticated
   using (owner_id = (select auth.uid())) with check (owner_id = (select auth.uid()));
-create policy companies_admin on public.companies for all to authenticated
+create policy vpf_companies_admin on public.companies for all to authenticated
   using ((select public.is_admin())) with check ((select public.is_admin()));
 
-create policy company_docs_owner on public.company_documents for all to authenticated
+create policy vpf_company_docs_owner on public.company_documents for all to authenticated
   using ((select public.owns_company(company_id)) or (select public.is_admin()))
   with check ((select public.owns_company(company_id)) or (select public.is_admin()));
 
 -- perfil e currículo do candidato: somente o próprio titular (e admin)
-create policy candidate_profiles_own on public.candidate_profiles for all to authenticated
+create policy vpf_candidate_profiles_own on public.candidate_profiles for all to authenticated
   using (profile_id = (select auth.uid()) or (select public.is_admin()))
   with check (profile_id = (select auth.uid()) or (select public.is_admin()));
-create policy candidate_experiences_own on public.candidate_experiences for all to authenticated
+create policy vpf_candidate_experiences_own on public.candidate_experiences for all to authenticated
   using (profile_id = (select auth.uid()) or (select public.is_admin()))
   with check (profile_id = (select auth.uid()));
-create policy candidate_education_own on public.candidate_education for all to authenticated
+create policy vpf_candidate_education_own on public.candidate_education for all to authenticated
   using (profile_id = (select auth.uid()) or (select public.is_admin()))
   with check (profile_id = (select auth.uid()));
-create policy candidate_skills_own on public.candidate_skills for all to authenticated
+create policy vpf_candidate_skills_own on public.candidate_skills for all to authenticated
   using (profile_id = (select auth.uid()) or (select public.is_admin()))
   with check (profile_id = (select auth.uid()));
 
 -- vagas: públicas só quando aprovadas e dentro do prazo; empresa gerencia as suas
-create policy jobs_public_read on public.jobs for select to anon, authenticated
+create policy vpf_jobs_public_read on public.jobs for select to anon, authenticated
   using (
     status = 'APPROVED'
     and (deadline is null or deadline >= current_date)
@@ -272,20 +272,20 @@ create policy jobs_public_read on public.jobs for select to anon, authenticated
       where c.id = jobs.company_id and c.status in ('APROVADA', 'VERIFIED')
     )
   );
-create policy jobs_owner_read on public.jobs for select to authenticated
+create policy vpf_jobs_owner_read on public.jobs for select to authenticated
   using ((select public.owns_company(company_id)));
-create policy jobs_owner_insert on public.jobs for insert to authenticated
+create policy vpf_jobs_owner_insert on public.jobs for insert to authenticated
   with check ((select public.owns_company(company_id)) and status = 'PENDING');
-create policy jobs_owner_update on public.jobs for update to authenticated
+create policy vpf_jobs_owner_update on public.jobs for update to authenticated
   using ((select public.owns_company(company_id)))
   with check ((select public.owns_company(company_id)));
-create policy jobs_admin on public.jobs for all to authenticated
+create policy vpf_jobs_admin on public.jobs for all to authenticated
   using ((select public.is_admin())) with check ((select public.is_admin()));
 
 -- candidaturas: candidato vê e cria as suas (só em vaga aprovada); empresa dona vê e atualiza
-create policy applications_candidate_read on public.applications for select to authenticated
+create policy vpf_applications_candidate_read on public.applications for select to authenticated
   using (candidate_id = (select auth.uid()));
-create policy applications_candidate_insert on public.applications for insert to authenticated
+create policy vpf_applications_candidate_insert on public.applications for insert to authenticated
   with check (
     candidate_id = (select auth.uid())
     and exists (
@@ -293,36 +293,36 @@ create policy applications_candidate_insert on public.applications for insert to
       where j.id = job_id and j.status = 'APPROVED' and j.company_id = applications.company_id
     )
   );
-create policy applications_company_read on public.applications for select to authenticated
+create policy vpf_applications_company_read on public.applications for select to authenticated
   using ((select public.owns_company(company_id)));
-create policy applications_company_update on public.applications for update to authenticated
+create policy vpf_applications_company_update on public.applications for update to authenticated
   using ((select public.owns_company(company_id)))
   with check ((select public.owns_company(company_id)));
-create policy applications_admin on public.applications for all to authenticated
+create policy vpf_applications_admin on public.applications for all to authenticated
   using ((select public.is_admin())) with check ((select public.is_admin()));
 
 -- vagas salvas: somente o próprio usuário
-create policy saved_jobs_own on public.saved_jobs for all to authenticated
+create policy vpf_saved_jobs_own on public.saved_jobs for all to authenticated
   using (profile_id = (select auth.uid())) with check (profile_id = (select auth.uid()));
 
 -- notificações: o destinatário lê e marca como lida
-create policy notifications_own_read on public.notifications for select to authenticated
+create policy vpf_notifications_own_read on public.notifications for select to authenticated
   using (profile_id = (select auth.uid()));
-create policy notifications_own_update on public.notifications for update to authenticated
+create policy vpf_notifications_own_update on public.notifications for update to authenticated
   using (profile_id = (select auth.uid())) with check (profile_id = (select auth.uid()));
 
 -- denúncias: qualquer usuário logado registra; só admin analisa
-create policy reports_insert on public.reports for insert to authenticated
+create policy vpf_reports_insert on public.reports for insert to authenticated
   with check (reporter_id = (select auth.uid()));
-create policy reports_admin on public.reports for all to authenticated
+create policy vpf_reports_admin on public.reports for all to authenticated
   using ((select public.is_admin())) with check ((select public.is_admin()));
 
 -- auditoria, destaques e configurações: somente admin
-create policy admin_actions_admin on public.admin_actions for all to authenticated
+create policy vpf_admin_actions_admin on public.admin_actions for all to authenticated
   using ((select public.is_admin())) with check ((select public.is_admin()));
-create policy featured_admin on public.featured_jobs for all to authenticated
+create policy vpf_featured_admin on public.featured_jobs for all to authenticated
   using ((select public.is_admin())) with check ((select public.is_admin()));
-create policy settings_admin on public.settings for all to authenticated
+create policy vpf_settings_admin on public.settings for all to authenticated
   using ((select public.is_admin())) with check ((select public.is_admin()));
 
 -- ---------- Storage: currículos privados, logos públicas ----------
@@ -330,28 +330,25 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values
   ('resumes', 'resumes', false, 5242880, array['application/pdf']),
   ('company-logos', 'company-logos', true, 2097152, array['image/png', 'image/jpeg', 'image/webp'])
-on conflict (id) do update set
-  public = excluded.public,
-  file_size_limit = excluded.file_size_limit,
-  allowed_mime_types = excluded.allowed_mime_types;
+on conflict (id) do nothing;
 
 -- currículo: o candidato só acessa a pasta com o próprio uid (ex.: <uid>/curriculo.pdf)
-drop policy if exists resumes_owner_all on storage.objects;
-create policy resumes_owner_all on storage.objects for all to authenticated
+drop policy if exists vpf_resumes_owner_all on storage.objects;
+create policy vpf_resumes_owner_all on storage.objects for all to authenticated
   using (bucket_id = 'resumes' and (storage.foldername(name))[1] = (select auth.uid())::text)
   with check (bucket_id = 'resumes' and (storage.foldername(name))[1] = (select auth.uid())::text);
 
-drop policy if exists resumes_admin_read on storage.objects;
-create policy resumes_admin_read on storage.objects for select to authenticated
+drop policy if exists vpf_resumes_admin_read on storage.objects;
+create policy vpf_resumes_admin_read on storage.objects for select to authenticated
   using (bucket_id = 'resumes' and (select public.is_admin()));
 
 -- logos: leitura pública; escrita só na pasta da própria empresa (<company_id>/logo.png)
-drop policy if exists logos_public_read on storage.objects;
-create policy logos_public_read on storage.objects for select to anon, authenticated
+drop policy if exists vpf_logos_public_read on storage.objects;
+create policy vpf_logos_public_read on storage.objects for select to anon, authenticated
   using (bucket_id = 'company-logos');
 
-drop policy if exists logos_company_write on storage.objects;
-create policy logos_company_write on storage.objects for insert to authenticated
+drop policy if exists vpf_logos_company_write on storage.objects;
+create policy vpf_logos_company_write on storage.objects for insert to authenticated
   with check (
     bucket_id = 'company-logos'
     and (select public.owns_company(((storage.foldername(name))[1])::uuid))

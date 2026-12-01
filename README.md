@@ -67,7 +67,9 @@ estatísticas mostram zero. **A service role key nunca vai para o frontend nem p
 
 Não criamos outro projeto: use o projeto Supabase já existente do ecossistema Porto Franco.
 
-As migrations são versionadas e idempotentes (podem ser executadas mais de uma vez):
+As migrations são **estritamente aditivas**: não alteram, não apagam e não substituem nada que já exista no projeto. Ordem obrigatória:
+
+0. `000_preflight.sql`: **rode primeiro, uma única vez**. Aborta com erro se já existir tabela, função ou bucket com nome igual aos do projeto. Se abortar, nada foi alterado: pare e me avise.
 
 1. `001_initial_schema.sql`: tabelas do domínio, índices e triggers de `updated_at`.
    Não altera as tabelas existentes (`perfis`, `app_docs`, `app_docs_historico`).
@@ -76,7 +78,7 @@ As migrations são versionadas e idempotentes (podem ser executadas mais de uma 
 3. `003_seed_reference_data.sql`: cidades e categorias iniciais (dados reais da especificação).
 4. `004_public_stats.sql`: função `public_stats()` com contagens agregadas (sem dado pessoal).
 
-Como aplicar: abra o **SQL Editor** do projeto Supabase, cole cada arquivo na ordem e clique em **Run**.
+Políticas de RLS deste projeto usam o prefixo `vpf_`, então as políticas já existentes de outras tabelas nunca são removidas. Como aplicar: abra o **SQL Editor** do projeto Supabase, cole cada arquivo na ordem e clique em **Run**.
 
 ### Regras de segurança do banco
 
