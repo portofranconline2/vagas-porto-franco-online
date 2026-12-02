@@ -48,6 +48,14 @@ function HomeContent() {
         <Reveal delay={0.1} className="relative mt-8 max-w-3xl">
           <SearchForm />
         </Reveal>
+        <Reveal delay={0.2} className="relative mt-6 flex flex-wrap gap-3">
+          <Link href="/cadastro/" className="rounded-xl bg-brand-green px-5 py-3 text-sm font-bold text-ink transition hover:bg-brand-green-dark hover:text-white">
+            Quero uma vaga
+          </Link>
+          <Link href="/cadastro/?perfil=empresa" className="rounded-xl border border-white/40 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/10">
+            Sou empresa e quero receber currículos
+          </Link>
+        </Reveal>
       </section>
 
       <Reveal>
@@ -118,18 +126,41 @@ function HomeContent() {
         </ul>
       </section>
 
-      <section aria-labelledby="chamadas-titulo" className="grid gap-4 md:grid-cols-2">
-        <h2 id="chamadas-titulo" className="sr-only">Para empresas e candidatos</h2>
-        <Link href="/entrar/" className="group rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:ring-brand-green">
-          <p className="text-sm font-semibold text-brand-blue-dark">Para candidatos</p>
-          <p className="mt-2 text-xl font-bold text-ink">Crie seu perfil e envie seu currículo</p>
-          <p className="mt-2 text-sm text-muted">Acompanhe suas candidaturas e receba novidades de vagas compatíveis.</p>
-        </Link>
-        <Link href="/empresa/cadastro/" className="group rounded-2xl bg-ink p-6 text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-brand-blue-dark">
-          <p className="text-sm font-semibold text-brand-green">Para empresas</p>
-          <p className="mt-2 text-xl font-bold">Cadastre sua empresa e publique vagas</p>
-          <p className="mt-2 text-sm text-white/80">Cadastro com aprovação da equipe. Depois de verificada, sua empresa recebe o selo.</p>
-        </Link>
+      <section aria-labelledby="comofunciona-titulo" className="flex flex-col gap-6">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-widest text-brand-blue-dark">Como funciona</p>
+          <h2 id="comofunciona-titulo" className="mt-1 text-2xl font-extrabold text-ink">Escolha o seu caminho</h2>
+        </div>
+        <div className="grid gap-5 md:grid-cols-2">
+          <Reveal>
+            <article className="flex h-full flex-col gap-4 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-1 hover:shadow-md">
+              <p className="text-sm font-semibold text-brand-blue-dark">Para quem procura emprego</p>
+              <h3 className="text-xl font-bold text-ink">Encontre a vaga certa em minutos</h3>
+              <ol className="flex flex-col gap-2 text-sm text-ink">
+                <li><span className="font-bold text-brand-green-dark">1.</span> Crie sua conta grátis</li>
+                <li><span className="font-bold text-brand-green-dark">2.</span> Envie seu currículo em PDF (privado)</li>
+                <li><span className="font-bold text-brand-green-dark">3.</span> Candidate-se com um clique</li>
+              </ol>
+              <Link href="/cadastro/" className="mt-auto inline-flex h-12 items-center justify-center rounded-xl bg-brand-green text-sm font-bold text-ink hover:bg-brand-green-dark hover:text-white">
+                Criar conta grátis
+              </Link>
+            </article>
+          </Reveal>
+          <Reveal delay={0.08}>
+            <article className="flex h-full flex-col gap-4 rounded-2xl bg-ink p-6 text-white shadow-sm ring-1 ring-ink transition hover:-translate-y-1 hover:shadow-md">
+              <p className="text-sm font-semibold text-brand-green">Para empresas</p>
+              <h3 className="text-xl font-bold">Receba currículos da sua região</h3>
+              <ol className="flex flex-col gap-2 text-sm text-white/90">
+                <li><span className="font-bold text-brand-green">1.</span> Cadastre sua empresa (leva 3 minutos)</li>
+                <li><span className="font-bold text-brand-green">2.</span> A equipe aprova em até 1 dia útil</li>
+                <li><span className="font-bold text-brand-green">3.</span> Publique vagas e veja os candidatos</li>
+              </ol>
+              <Link href="/cadastro/?perfil=empresa" className="mt-auto inline-flex h-12 items-center justify-center rounded-xl bg-brand-green text-sm font-bold text-ink hover:bg-brand-green-dark hover:text-white">
+                Cadastrar minha empresa
+              </Link>
+            </article>
+          </Reveal>
+        </div>
       </section>
     </div>
   );

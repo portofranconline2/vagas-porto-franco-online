@@ -61,9 +61,10 @@ function EntrarContent() {
         </button>
       </form>
 
-      <p className="text-center text-sm text-muted">
-        Não tem conta? <Link href="/cadastro/" className="font-semibold text-brand-blue-dark hover:underline">Criar conta de candidato</Link>
-      </p>
+      <div className="flex flex-col gap-2 rounded-xl bg-surface p-4 text-center text-sm text-muted">
+        <p>Não tem conta? <Link href="/cadastro/" className="font-semibold text-brand-blue-dark hover:underline">Quero uma vaga (candidato)</Link></p>
+        <p>É empresa? <Link href="/cadastro/?perfil=empresa" className="font-semibold text-brand-blue-dark hover:underline">Cadastrar empresa e receber currículos</Link></p>
+      </div>
     </div>
   );
 }

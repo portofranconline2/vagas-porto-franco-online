@@ -10,6 +10,8 @@ export async function signUpCandidateAction(formData: FormData): Promise<string>
   const phone = cleanText(get("phone"), 20) || null;
   const whatsapp = cleanText(get("whatsapp"), 20) || null;
   const cityId = Number.parseInt(get("city_id"), 10);
+  const empresa = get("perfil") === "empresa";
+  const proximaTela = empresa ? "/empresa/cadastro/?ok=conta" : "/candidato/?ok=perfil";
 
   if (name.length < 3) return "/cadastro/?erro=nome";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return "/cadastro/?erro=email";
@@ -27,7 +29,7 @@ export async function signUpCandidateAction(formData: FormData): Promise<string>
 
   if (!data.session) {
     // Confirmação de e-mail ativa no projeto: o perfil é criado no primeiro login.
-    return "/entrar/?motivo=confirmar-email";
+    return `/entrar/?motivo=confirmar-email&next=${encodeURIComponent(proximaTela)}`;
   }
 
   await supabase.rpc("ensure_my_profile", { p_full_name: name });
@@ -36,5 +38,5 @@ export async function signUpCandidateAction(formData: FormData): Promise<string>
     .update({ phone, whatsapp, city_id: Number.isFinite(cityId) ? cityId : null })
     .eq("id", data.session.user.id);
 
-  return "/candidato/?ok=perfil";
+  return proximaTela;
 }
