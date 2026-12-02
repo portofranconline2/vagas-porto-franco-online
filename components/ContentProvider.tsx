@@ -5,6 +5,7 @@ import { DEFAULT_SITE_CONTENT, type SiteContent } from "@/lib/site-content";
 import { themeVars } from "@/lib/theme-vars";
 import { getSiteContent } from "@/services/content";
 import { registrarVisita } from "@/lib/visits";
+import { BASE_PATH } from "@/lib/base-path";
 
 interface SiteContentValue {
   content: SiteContent;
@@ -35,6 +36,12 @@ export function ContentProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    // Link do e-mail de recuperação de senha: leva para a tela de nova senha, mantendo o link.
+    const hash = window.location.hash;
+    if (hash.includes("type=recovery") && !window.location.pathname.includes("/redefinir-senha")) {
+      window.location.replace(`${BASE_PATH}/redefinir-senha/${hash}`);
+      return;
+    }
     registrarVisita();
   }, []);
 
