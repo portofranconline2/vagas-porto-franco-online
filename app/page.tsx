@@ -12,6 +12,7 @@ import { Reveal } from "@/components/Reveal";
 import { SearchForm } from "@/components/SearchForm";
 import { StatsBar } from "@/components/StatsBar";
 import { CATEGORY_OPTIONS, CITY_OPTIONS } from "@/lib/reference";
+import { assetUrl } from "@/lib/base-path";
 import { parseJobFilters } from "@/lib/search";
 import { type SectionKey } from "@/lib/site-content";
 import { getFeaturedJobs, getPublicStats, searchJobs, type PublicStats } from "@/services/jobs";
@@ -122,9 +123,22 @@ function HomeContent() {
     video: (
       <section aria-labelledby="video-titulo" className="flex flex-col gap-5">
         <h2 id="video-titulo" className="text-2xl font-extrabold text-ink">Veja como funciona</h2>
-        <div className="flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-brand-blue/40 bg-white p-6 text-center">
-          <p className="text-lg font-bold text-brand-blue-dark">Vídeo de apresentação em breve</p>
-          <p className="text-sm text-muted">Assim que o vídeo estiver pronto, ele aparece aqui com botão para baixar e compartilhar.</p>
+        <div className="mx-auto flex w-full max-w-sm flex-col items-center gap-4">
+          <video
+            controls
+            playsInline
+            preload="metadata"
+            aria-label="Vídeo de apresentação do Porto Franco Online"
+            className="aspect-[9/16] w-full rounded-2xl bg-ink shadow-lg"
+            src={assetUrl("/video/porto-franco-online.mp4")}
+          />
+          <a
+            href={assetUrl("/video/porto-franco-online.mp4")}
+            download="porto-franco-online.mp4"
+            className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-brand-green text-sm font-bold text-ink hover:bg-brand-green-dark hover:text-white"
+          >
+            Baixar vídeo para compartilhar
+          </a>
         </div>
       </section>
     ),
