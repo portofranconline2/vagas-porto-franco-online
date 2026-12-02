@@ -9,6 +9,7 @@ export const SECTION_LABELS = {
   categorias: "Categorias",
   cidades: "Cidades da região",
   comofunciona: "Como funciona",
+  video: "Vídeo de apresentação",
 } as const;
 
 export type SectionKey = keyof typeof SECTION_LABELS;

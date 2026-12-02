@@ -119,6 +119,16 @@ function HomeContent() {
       </section>
     ),
 
+    video: (
+      <section aria-labelledby="video-titulo" className="flex flex-col gap-5">
+        <h2 id="video-titulo" className="text-2xl font-extrabold text-ink">Veja como funciona</h2>
+        <div className="flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-brand-blue/40 bg-white p-6 text-center">
+          <p className="text-lg font-bold text-brand-blue-dark">Vídeo de apresentação em breve</p>
+          <p className="text-sm text-muted">Assim que o vídeo estiver pronto, ele aparece aqui com botão para baixar e compartilhar.</p>
+        </div>
+      </section>
+    ),
+
     comofunciona: (
       <section aria-labelledby="comofunciona-titulo" className="flex flex-col gap-6">
         <div>
