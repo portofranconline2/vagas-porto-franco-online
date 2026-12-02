@@ -72,7 +72,7 @@ export async function saveSiteContentAction(formData: FormData): Promise<Result>
   if (logo) values[SITE_CONTENT_KEYS.brand].logoUrl = logo;
 
   for (const key of Object.keys(values)) {
-    const { error } = await supabase.from("settings").update({ value: values[key] }).eq("key", key);
+    const { error } = await supabase.from("settings").upsert({ key, value: values[key] }, { onConflict: "key" });
     if (error) return { ok: false, error: error.message };
   }
 

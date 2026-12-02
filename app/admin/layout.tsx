@@ -11,6 +11,7 @@ const LINKS = [
   { href: "/admin/conteudo/", label: "Conteúdo e marca" },
   { href: "/admin/vagas/", label: "Vagas" },
   { href: "/admin/empresas/", label: "Empresas" },
+  { href: "/admin/candidatos/", label: "Candidatos" },
   { href: "/admin/perfil/", label: "Meu perfil" },
 ];
 

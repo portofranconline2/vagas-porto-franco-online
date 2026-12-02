@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { DEFAULT_SITE_CONTENT, type SiteContent } from "@/lib/site-content";
 import { themeVars } from "@/lib/theme-vars";
 import { getSiteContent } from "@/services/content";
+import { registrarVisita } from "@/lib/visits";
 
 interface SiteContentValue {
   content: SiteContent;
@@ -31,6 +32,10 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     const next = await getSiteContent();
     setContent(next);
     applyTheme(next);
+  }, []);
+
+  useEffect(() => {
+    registrarVisita();
   }, []);
 
   useEffect(() => {

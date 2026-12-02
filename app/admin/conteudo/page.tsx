@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useState, type FormEvent } from "react";
 import { saveSiteContentAction } from "@/app/admin/actions";
 import { useSiteContent } from "@/components/ContentProvider";
+import { SectionsEditor } from "@/components/SectionsEditor";
 import { DEFAULT_SITE_CONTENT } from "@/lib/site-content";
 import { assetUrl } from "@/lib/base-path";
 
@@ -105,6 +106,8 @@ export default function ConteudoPage() {
           <div className="flex flex-col gap-1.5"><label className={label} htmlFor="highlight_ctaUrl">Link do botão</label>
             <input id="highlight_ctaUrl" name="highlight_ctaUrl" defaultValue={c.highlight.ctaUrl} maxLength={500} className={field} /></div>
         </fieldset>
+
+        <SectionsEditor key={JSON.stringify(c.sections)} items={c.sections} />
 
         <fieldset className="grid gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:grid-cols-2">
           <legend className="px-1 text-lg font-bold text-ink">Cores do tema</legend>

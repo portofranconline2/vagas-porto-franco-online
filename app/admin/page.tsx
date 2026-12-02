@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getBrowserSupabase } from "@/lib/supabase/browser";
+import { totalVisitas } from "@/lib/visits";
 
-type Counts = { vagasPendentes: number; empresasPendentes: number; vagasAbertas: number; candidaturas: number };
+type Counts = { vagasPendentes: number; empresasPendentes: number; vagasAbertas: number; candidaturas: number; visitas: number };
 
 async function count(table: "jobs" | "companies" | "applications", status?: string): Promise<number> {
   const supabase = getBrowserSupabase();
@@ -23,8 +24,9 @@ export default function AdminHome() {
       count("companies", "PENDENTE"),
       count("jobs", "APPROVED"),
       count("applications"),
-    ]).then(([vagasPendentes, empresasPendentes, vagasAbertas, candidaturas]) =>
-      setCounts({ vagasPendentes, empresasPendentes, vagasAbertas, candidaturas }),
+      totalVisitas(),
+    ]).then(([vagasPendentes, empresasPendentes, vagasAbertas, candidaturas, visitas]) =>
+      setCounts({ vagasPendentes, empresasPendentes, vagasAbertas, candidaturas, visitas }),
     );
   }, []);
 
@@ -33,6 +35,7 @@ export default function AdminHome() {
     { label: "Empresas aguardando aprovação", value: counts?.empresasPendentes, href: "/admin/empresas/" },
     { label: "Vagas publicadas", value: counts?.vagasAbertas, href: "/admin/vagas/" },
     { label: "Candidaturas", value: counts?.candidaturas, href: "/admin/vagas/" },
+    { label: "Visitas ao site", value: counts?.visitas, href: "/admin/" },
   ];
 
   return (
