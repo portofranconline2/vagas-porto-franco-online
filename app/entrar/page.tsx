@@ -1,11 +1,9 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { signInAction } from "@/app/entrar/actions";
+"use client";
 
-export const metadata: Metadata = {
-  title: "Entrar",
-  robots: { index: false, follow: false },
-};
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState, type FormEvent } from "react";
+import { signInAction } from "@/app/entrar/actions";
 
 const MENSAGENS: Record<string, string> = {
   dados: "Informe e-mail e senha.",
@@ -17,14 +15,24 @@ const MENSAGENS: Record<string, string> = {
   configuracao: "Serviço indisponível no momento.",
 };
 
-export default async function EntrarPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ motivo?: string; next?: string; vaga?: string }>;
-}) {
-  const { motivo, next, vaga } = await searchParams;
-  const aviso = motivo ? MENSAGENS[motivo] : undefined;
-  const destino = next ?? (vaga ? `/vagas/${vaga}` : undefined);
+function EntrarContent() {
+  const params = useSearchParams();
+  const router = useRouter();
+  const motivo = params.get("motivo") ?? "";
+  const next = params.get("next") ?? undefined;
+  const vaga = params.get("vaga") ?? undefined;
+  const destino = next ?? (vaga ? `/vaga/?s=${vaga}` : undefined);
+  const aviso = MENSAGENS[motivo];
+  const [sending, setSending] = useState(false);
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setSending(true);
+    const form = new FormData(e.currentTarget);
+    if (destino) form.set("next", destino);
+    const proximo = await signInAction(form);
+    router.push(proximo);
+  }
 
   return (
     <div className="mx-auto flex max-w-md flex-col gap-6 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8">
@@ -37,8 +45,7 @@ export default async function EntrarPage({
         <p role="alert" className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">{aviso}</p>
       )}
 
-      <form action={signInAction} className="flex flex-col gap-4">
-        {destino && <input type="hidden" name="next" value={destino} />}
+      <form onSubmit={onSubmit} className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
           <label htmlFor="email" className="text-sm font-semibold text-ink">E-mail</label>
           <input id="email" name="email" type="email" required autoComplete="email" maxLength={120}
@@ -49,14 +56,22 @@ export default async function EntrarPage({
           <input id="password" name="password" type="password" required autoComplete="current-password"
             className="h-12 rounded-xl border border-slate-200 bg-surface px-4 text-base focus:border-brand-blue focus:bg-white" />
         </div>
-        <button type="submit" className="h-12 rounded-xl bg-brand-blue text-base font-bold text-white transition hover:bg-brand-blue-dark">
-          Entrar
+        <button type="submit" disabled={sending} className="h-12 rounded-xl bg-brand-blue text-base font-bold text-white transition hover:bg-brand-blue-dark disabled:opacity-60">
+          {sending ? "Entrando…" : "Entrar"}
         </button>
       </form>
 
       <p className="text-center text-sm text-muted">
-        Não tem conta? <Link href="/cadastro" className="font-semibold text-brand-blue-dark hover:underline">Criar conta de candidato</Link>
+        Não tem conta? <Link href="/cadastro/" className="font-semibold text-brand-blue-dark hover:underline">Criar conta de candidato</Link>
       </p>
     </div>
+  );
+}
+
+export default function EntrarPage() {
+  return (
+    <Suspense fallback={<p className="text-sm text-muted">Carregando…</p>}>
+      <EntrarContent />
+    </Suspense>
   );
 }

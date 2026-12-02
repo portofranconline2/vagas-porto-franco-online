@@ -1,9 +1,11 @@
-import Image from "next/image";
-import { saveSiteContentAction } from "@/app/admin/actions";
-import { DEFAULT_SITE_CONTENT } from "@/lib/site-content";
-import { getSiteContent } from "@/services/content";
+"use client";
 
-export const dynamic = "force-dynamic";
+import Image from "next/image";
+import { useState, type FormEvent } from "react";
+import { saveSiteContentAction } from "@/app/admin/actions";
+import { useSiteContent } from "@/components/ContentProvider";
+import { DEFAULT_SITE_CONTENT } from "@/lib/site-content";
+import { assetUrl } from "@/lib/base-path";
 
 const field = "h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-ink focus:border-brand-blue";
 const label = "text-xs font-semibold uppercase tracking-wide text-muted";
@@ -17,9 +19,23 @@ const COLORS: { key: keyof typeof DEFAULT_SITE_CONTENT.theme; label: string }[] 
   { key: "surface", label: "Fundo claro" },
 ];
 
-export default async function ConteudoPage({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
-  const { ok, erro } = await searchParams;
-  const c = await getSiteContent();
+export default function ConteudoPage() {
+  const { content: c, reload } = useSiteContent();
+  const [aviso, setAviso] = useState<{ tipo: "ok" | "erro"; texto: string } | null>(null);
+  const [sending, setSending] = useState(false);
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setSending(true);
+    const r = await saveSiteContentAction(new FormData(e.currentTarget));
+    setSending(false);
+    if (r.ok) {
+      setAviso({ tipo: "ok", texto: "Conteúdo salvo." });
+      await reload();
+    } else {
+      setAviso({ tipo: "erro", texto: r.error });
+    }
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -28,10 +44,13 @@ export default async function ConteudoPage({ searchParams }: { searchParams: Pro
         <p className="mt-1 text-sm text-muted">As mudanças aparecem no site logo depois de salvar.</p>
       </div>
 
-      {ok && <p role="status" className="rounded-lg bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900">Conteúdo salvo.</p>}
-      {erro && <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm font-medium text-red-900">{erro}</p>}
+      {aviso && (
+        <p role={aviso.tipo === "ok" ? "status" : "alert"} className={`rounded-lg px-4 py-3 text-sm font-medium ${aviso.tipo === "ok" ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-900"}`}>
+          {aviso.texto}
+        </p>
+      )}
 
-      <form action={saveSiteContentAction} className="flex flex-col gap-6">
+      <form key={JSON.stringify(c)} onSubmit={onSubmit} className="flex flex-col gap-6">
         <fieldset className="grid gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
           <legend className="px-1 text-lg font-bold text-ink">Tela inicial (topo)</legend>
           <div className="flex flex-col gap-1.5"><label className={label} htmlFor="hero_eyebrow">Texto pequeno</label>
@@ -66,7 +85,7 @@ export default async function ConteudoPage({ searchParams }: { searchParams: Pro
             <textarea id="brand_text" name="brand_text" defaultValue={c.brand.text} maxLength={240} rows={3} className="rounded-xl border border-slate-200 bg-white p-3 text-sm text-ink focus:border-brand-blue" /></div>
           <div className="flex flex-col gap-2">
             <label className={label} htmlFor="brand_logo">Trocar a logo (PNG, JPG ou WEBP, até 5 MB)</label>
-            <Image src={c.brand.logoUrl} alt="Logo atual" width={80} height={80} unoptimized className="h-16 w-16 rounded-xl bg-surface object-contain" />
+            <Image src={assetUrl(c.brand.logoUrl || DEFAULT_SITE_CONTENT.brand.logoUrl)} alt="Logo atual" width={80} height={80} unoptimized className="h-16 w-16 rounded-xl bg-surface object-contain" />
             <input id="brand_logo" name="brand_logo" type="file" accept="image/png,image/jpeg,image/webp" className="text-sm" />
           </div>
         </fieldset>
@@ -97,8 +116,8 @@ export default async function ConteudoPage({ searchParams }: { searchParams: Pro
           ))}
         </fieldset>
 
-        <button type="submit" className="h-12 rounded-xl bg-brand-blue text-base font-bold text-white transition hover:bg-brand-blue-dark">
-          Salvar alterações
+        <button type="submit" disabled={sending} className="h-12 rounded-xl bg-brand-blue text-base font-bold text-white transition hover:bg-brand-blue-dark disabled:opacity-60">
+          {sending ? "Salvando…" : "Salvar alterações"}
         </button>
       </form>
     </div>

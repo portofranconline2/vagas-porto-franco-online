@@ -1,3 +1,4 @@
+import { BASE_PATH } from "@/lib/base-path";
 import { CITY_OPTIONS } from "@/lib/reference";
 
 interface SearchFormProps {
@@ -11,7 +12,7 @@ export function SearchForm({ defaultQ = "", defaultCity = "", variant = "hero" }
   const isHero = variant === "hero";
   return (
     <form
-      action="/vagas"
+      action={`${BASE_PATH}/vagas/`}
       role="search"
       className={
         isHero

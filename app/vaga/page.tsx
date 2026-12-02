@@ -1,37 +1,17 @@
-import type { Metadata } from "next";
+"use client";
+
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
+import { Suspense, useEffect, useState, type FormEvent } from "react";
 import { ShareButtons } from "@/components/ShareButtons";
 import { formatDate, formatSalaryRange } from "@/lib/format";
 import { getSiteUrl } from "@/lib/env";
 import { buildJobPostingJsonLd } from "@/lib/seo";
 import { CONTRACT_OPTIONS, WORK_MODEL_OPTIONS } from "@/lib/search";
 import { applyToJobAction } from "@/app/candidato/actions";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, type CurrentUser } from "@/lib/session";
 import { getJobBySlug } from "@/services/jobs";
-
-export const revalidate = 300;
-
-type Params = Promise<{ slug: string }>;
-
-export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const { slug } = await params;
-  const job = await getJobBySlug(slug);
-  if (!job) return { title: "Vaga não encontrada" };
-  const city = job.city?.name ?? "Porto Franco";
-  return {
-    title: `${job.title} em ${city}`,
-    description: `${job.title} na ${job.company?.trade_name ?? "empresa"} em ${city}. ${job.description}`.slice(0, 155),
-    alternates: { canonical: `/vagas/${job.slug}` },
-    openGraph: {
-      type: "article",
-      title: `${job.title} — ${job.company?.trade_name ?? ""}`.trim(),
-      description: `Vaga em ${city}. Candidate-se pelo Vagas Porto Franco Online.`,
-      url: `/vagas/${job.slug}`,
-      images: job.company?.logo_url ? [{ url: job.company.logo_url }] : [{ url: "/brand/icon-512.png" }],
-    },
-  };
-}
+import type { JobDetail } from "@/types/database";
 
 function label<T extends string>(options: { value: T; label: string }[], value: T) {
   return options.find((o) => o.value === value)?.label ?? value;
@@ -62,23 +42,56 @@ const ERROS_CANDIDATURA: Record<string, string> = {
   servico: "Serviço indisponível no momento.",
 };
 
-export default async function JobDetailPage({
-  params,
-  searchParams,
-}: {
-  params: Params;
-  searchParams: Promise<{ erro?: string }>;
-}) {
-  const { slug } = await params;
-  const { erro } = await searchParams;
-  const job = await getJobBySlug(slug);
-  if (!job) notFound();
-  const erroCandidatura = erro ? ERROS_CANDIDATURA[erro] : undefined;
+function VagaContent() {
+  const params = useSearchParams();
+  const router = useRouter();
+  const slug = params.get("s") ?? "";
+  const erro = params.get("erro") ?? undefined;
 
-  const user = await getCurrentUser();
+  const [job, setJob] = useState<JobDetail | null | undefined>(undefined);
+  const [user, setUser] = useState<CurrentUser | null>(null);
+  const [sending, setSending] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    getJobBySlug(slug).then((j) => {
+      if (alive) setJob(j);
+    });
+    getCurrentUser().then((u) => {
+      if (alive) setUser(u);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [slug]);
+
+  useEffect(() => {
+    if (job) document.title = `${job.title} em ${job.city?.name ?? "Porto Franco"} | Vagas Porto Franco Online`;
+  }, [job]);
+
+  if (job === undefined) return <p className="text-sm text-muted">Carregando vaga…</p>;
+
+  if (job === null) {
+    return (
+      <div className="mx-auto flex max-w-xl flex-col items-center gap-4 rounded-2xl bg-white p-8 text-center shadow-sm ring-1 ring-slate-200">
+        <h1 className="text-2xl font-extrabold text-ink">Vaga não encontrada</h1>
+        <p className="text-sm text-muted">Ela pode ter sido encerrada ou o link está incorreto.</p>
+        <Link href="/vagas/" className="rounded-xl bg-brand-blue px-5 py-3 font-semibold text-white hover:bg-brand-blue-dark">Ver todas as vagas</Link>
+      </div>
+    );
+  }
+
+  const erroCandidatura = erro ? ERROS_CANDIDATURA[erro] : undefined;
   const salary = formatSalaryRange(job.salary_min, job.salary_max);
-  const url = `${getSiteUrl()}/vagas/${job.slug}`;
+  const url = `${getSiteUrl()}/vaga/?s=${job.slug}`;
   const jsonLd = buildJobPostingJsonLd(job);
+
+  async function onApply(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setSending(true);
+    const destino = await applyToJobAction(new FormData(e.currentTarget));
+    router.push(destino);
+  }
 
   return (
     <article className="grid gap-8 lg:grid-cols-[1fr_340px]">
@@ -86,7 +99,7 @@ export default async function JobDetailPage({
 
       <div className="flex min-w-0 flex-col gap-8">
         <nav aria-label="Trilha de navegação" className="text-sm text-muted">
-          <Link href="/vagas" className="hover:text-ink hover:underline">Vagas</Link>
+          <Link href="/vagas/" className="hover:text-ink hover:underline">Vagas</Link>
           <span aria-hidden="true"> / </span>
           <span className="text-ink">{job.title}</span>
         </nav>
@@ -134,7 +147,7 @@ export default async function JobDetailPage({
             <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm font-medium text-red-900">{erroCandidatura}</p>
           )}
           {user?.role === "candidate" ? (
-            <form action={applyToJobAction} className="flex flex-col gap-3">
+            <form onSubmit={onApply} className="flex flex-col gap-3">
               <input type="hidden" name="job_id" value={job.id} />
               <input type="hidden" name="company_id" value={job.company_id} />
               <input type="hidden" name="slug" value={job.slug} />
@@ -144,15 +157,15 @@ export default async function JobDetailPage({
                 <input type="checkbox" name="contact_consent" className="mt-0.5 h-4 w-4 accent-brand-blue" />
                 <span>Autorizo a empresa a ver meu <strong>nome e WhatsApp</strong> nesta candidatura. Meu currículo continua privado.</span>
               </label>
-              <button type="submit" className="flex h-12 items-center justify-center rounded-xl bg-brand-green text-base font-bold text-ink hover:bg-brand-green-dark hover:text-white">
-                Candidatar-se
+              <button type="submit" disabled={sending} className="flex h-12 items-center justify-center rounded-xl bg-brand-green text-base font-bold text-ink hover:bg-brand-green-dark hover:text-white disabled:opacity-60">
+                {sending ? "Enviando…" : "Candidatar-se"}
               </button>
               <p className="text-center text-xs text-muted">Seu currículo cadastrado é enviado junto. Você acompanha tudo em Minha área.</p>
             </form>
           ) : (
             <>
               <Link
-                href={user ? "/candidato" : `/entrar?motivo=candidatura&vaga=${job.slug}`}
+                href={user ? "/candidato/" : `/entrar/?motivo=candidatura&vaga=${job.slug}`}
                 className="flex h-12 items-center justify-center rounded-xl bg-brand-green text-base font-bold text-ink hover:bg-brand-green-dark hover:text-white"
               >
                 {user ? "Abrir minha área" : "Entrar para se candidatar"}
@@ -168,9 +181,17 @@ export default async function JobDetailPage({
         </div>
 
         <p className="px-1 text-xs text-muted">
-          <Link href="/vagas" className="font-semibold text-brand-blue-dark hover:underline">← Voltar para a busca</Link>
+          <Link href="/vagas/" className="font-semibold text-brand-blue-dark hover:underline">← Voltar para a busca</Link>
         </p>
       </aside>
     </article>
+  );
+}
+
+export default function VagaPage() {
+  return (
+    <Suspense fallback={<p className="text-sm text-muted">Carregando vaga…</p>}>
+      <VagaContent />
+    </Suspense>
   );
 }

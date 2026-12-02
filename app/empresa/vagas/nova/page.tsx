@@ -1,24 +1,34 @@
-import type { Metadata } from "next";
+"use client";
+
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState, type FormEvent } from "react";
 import { createJobAction } from "@/app/empresa/actions";
-import { requireRole } from "@/lib/session";
 import { CATEGORY_OPTIONS, CITY_OPTIONS } from "@/lib/reference";
 import { CONTRACT_OPTIONS, WORK_MODEL_OPTIONS } from "@/lib/search";
-
-export const metadata: Metadata = {
-  title: "Publicar vaga",
-  robots: { index: false, follow: false },
-};
-
-export const dynamic = "force-dynamic";
+import { useRequireRole } from "@/lib/use-require-role";
 
 const field = "h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-ink focus:border-brand-blue";
 const area = "rounded-xl border border-slate-200 bg-white p-3 text-sm text-ink focus:border-brand-blue";
 const label = "text-xs font-semibold uppercase tracking-wide text-muted";
 
-export default async function NovaVagaPage({ searchParams }: { searchParams: Promise<{ erro?: string }> }) {
-  await requireRole("/empresa/vagas/nova", ["company"]);
-  const { erro } = await searchParams;
+function NovaVagaContent() {
+  useRequireRole(["company"], "/empresa/vagas/nova/");
+  const params = useSearchParams();
+  const router = useRouter();
+  const erro = params.get("erro") ?? undefined;
   const hoje = new Date().toISOString().slice(0, 10);
+  const [sending, setSending] = useState(false);
+
+  useEffect(() => {
+    document.title = "Publicar vaga | Vagas Porto Franco Online";
+  }, []);
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setSending(true);
+    const destino = await createJobAction(new FormData(e.currentTarget));
+    router.push(destino);
+  }
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8">
@@ -29,7 +39,7 @@ export default async function NovaVagaPage({ searchParams }: { searchParams: Pro
 
       {erro && <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm font-medium text-red-900">{erro}</p>}
 
-      <form action={createJobAction} className="grid gap-4 sm:grid-cols-2">
+      <form onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5 sm:col-span-2"><label className={label} htmlFor="title">Título da vaga</label>
           <input id="title" name="title" required minLength={3} maxLength={120} className={field} /></div>
         <div className="flex flex-col gap-1.5"><label className={label} htmlFor="categoria">Categoria</label>
@@ -73,8 +83,18 @@ export default async function NovaVagaPage({ searchParams }: { searchParams: Pro
         <div className="flex flex-col gap-1.5 sm:col-span-2"><label className={label} htmlFor="beneficios">Benefícios</label>
           <textarea id="beneficios" name="beneficios" maxLength={2000} rows={2} className={area} /></div>
         <p className="text-xs text-muted sm:col-span-2">Não peça dinheiro, depósito ou dados bancários para contratar. Vagas com esse pedido são recusadas.</p>
-        <button type="submit" className="h-12 rounded-xl bg-brand-blue text-base font-bold text-white hover:bg-brand-blue-dark sm:col-span-2">Enviar para aprovação</button>
+        <button type="submit" disabled={sending} className="h-12 rounded-xl bg-brand-blue text-base font-bold text-white hover:bg-brand-blue-dark disabled:opacity-60 sm:col-span-2">
+          {sending ? "Enviando…" : "Enviar para aprovação"}
+        </button>
       </form>
     </div>
+  );
+}
+
+export default function NovaVagaPage() {
+  return (
+    <Suspense fallback={<p className="text-sm text-muted">Carregando…</p>}>
+      <NovaVagaContent />
+    </Suspense>
   );
 }

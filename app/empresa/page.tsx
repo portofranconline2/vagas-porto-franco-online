@@ -1,9 +1,11 @@
-import Link from "next/link";
-import { requireRole } from "@/lib/session";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { formatDate } from "@/lib/format";
+"use client";
 
-export const dynamic = "force-dynamic";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { formatDate } from "@/lib/format";
+import { getBrowserSupabase } from "@/lib/supabase/browser";
+import { useRequireRole } from "@/lib/use-require-role";
 
 const COMPANY_STATUS: Record<string, string> = {
   PENDENTE: "Em análise pela equipe",
@@ -45,6 +47,19 @@ function whatsappLink(raw: string | null): string | null {
   return `https://wa.me/${digits.startsWith("55") ? digits : `55${digits}`}`;
 }
 
+interface CompanyRow {
+  id: string;
+  trade_name: string;
+  status: string;
+}
+
+interface JobRow {
+  id: string;
+  title: string;
+  status: string;
+  created_at: string;
+}
+
 interface CompanyApplication {
   id: string;
   job_title: string;
@@ -55,31 +70,48 @@ interface CompanyApplication {
   candidate_whatsapp: string | null;
 }
 
-export default async function EmpresaPage({ searchParams }: { searchParams: Promise<{ ok?: string }> }) {
-  const user = await requireRole("/empresa", ["company", "admin"]);
-  const { ok } = await searchParams;
-  const supabase = await createSupabaseServerClient();
+function EmpresaContent() {
+  const user = useRequireRole(["company", "admin"], "/empresa/");
+  const params = useSearchParams();
+  const ok = params.get("ok") ?? undefined;
 
-  const { data: company } = supabase
-    ? await supabase.from("companies").select("id, trade_name, status").maybeSingle()
-    : { data: null };
+  const [company, setCompany] = useState<CompanyRow | null | undefined>(undefined);
+  const [jobs, setJobs] = useState<JobRow[]>([]);
+  const [candidaturas, setCandidaturas] = useState<CompanyApplication[]>([]);
 
-  if (!company) {
+  useEffect(() => {
+    if (!user) return;
+    document.title = "Painel da empresa | Vagas Porto Franco Online";
+    const supabase = getBrowserSupabase();
+    if (!supabase) return;
+    (async () => {
+      const { data: c } = await supabase.from("companies").select("id, trade_name, status").maybeSingle();
+      if (!c) {
+        setCompany(null);
+        return;
+      }
+      setCompany(c as CompanyRow);
+      const [{ data: j }, { data: a }] = await Promise.all([
+        supabase.from("jobs").select("id, title, status, created_at").eq("company_id", c.id).order("created_at", { ascending: false }).limit(50),
+        supabase.rpc("company_applications", { p_company_id: c.id }),
+      ]);
+      setJobs((j ?? []) as JobRow[]);
+      setCandidaturas((a ?? []) as CompanyApplication[]);
+    })();
+  }, [user]);
+
+  if (!user || company === undefined) return <p className="text-sm text-muted">Carregando painel…</p>;
+
+  if (company === null) {
     return (
       <div className="mx-auto flex max-w-xl flex-col items-center gap-4 rounded-2xl bg-white p-8 text-center shadow-sm ring-1 ring-slate-200">
         <h1 className="text-2xl font-extrabold text-ink">Ainda não há uma empresa cadastrada</h1>
         <p className="text-sm text-muted">Cadastre sua empresa para começar a publicar vagas.</p>
-        <Link href="/empresa/cadastro" className="rounded-xl bg-brand-blue px-5 py-3 font-semibold text-white hover:bg-brand-blue-dark">Cadastrar empresa</Link>
+        <Link href="/empresa/cadastro/" className="rounded-xl bg-brand-blue px-5 py-3 font-semibold text-white hover:bg-brand-blue-dark">Cadastrar empresa</Link>
       </div>
     );
   }
 
-  const [{ data: jobs }, { data: apps }] = await Promise.all([
-    supabase!.from("jobs").select("id, title, status, created_at").eq("company_id", company.id).order("created_at", { ascending: false }).limit(50),
-    supabase!.rpc("company_applications", { p_company_id: company.id }),
-  ]);
-
-  const candidaturas = (apps ?? []) as CompanyApplication[];
   const recentes = candidaturas.slice(0, 30);
   const msg = ok ? MENSAGENS[ok] : undefined;
 
@@ -91,7 +123,7 @@ export default async function EmpresaPage({ searchParams }: { searchParams: Prom
           <h1 className="text-2xl font-extrabold text-ink">{company.trade_name}</h1>
           <p className="mt-1 text-sm text-muted">{COMPANY_STATUS[company.status] ?? company.status}</p>
         </div>
-        <Link href="/empresa/vagas/nova" className="rounded-xl bg-brand-green px-5 py-3 text-sm font-bold text-ink hover:bg-brand-green-dark hover:text-white">
+        <Link href="/empresa/vagas/nova/" className="rounded-xl bg-brand-green px-5 py-3 text-sm font-bold text-ink hover:bg-brand-green-dark hover:text-white">
           Publicar nova vaga
         </Link>
       </div>
@@ -100,18 +132,18 @@ export default async function EmpresaPage({ searchParams }: { searchParams: Prom
       {user.role === "admin" && <p className="text-xs text-muted">Visualização de administrador.</p>}
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200"><p className="text-xs text-muted">Vagas</p><p className="mt-1 text-3xl font-extrabold text-brand-blue-dark">{(jobs ?? []).length}</p></div>
+        <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200"><p className="text-xs text-muted">Vagas</p><p className="mt-1 text-3xl font-extrabold text-brand-blue-dark">{jobs.length}</p></div>
         <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200"><p className="text-xs text-muted">Candidaturas</p><p className="mt-1 text-3xl font-extrabold text-brand-blue-dark">{candidaturas.length}</p></div>
-        <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200"><p className="text-xs text-muted">Publicadas</p><p className="mt-1 text-3xl font-extrabold text-brand-blue-dark">{(jobs ?? []).filter((j) => j.status === "APPROVED").length}</p></div>
+        <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200"><p className="text-xs text-muted">Publicadas</p><p className="mt-1 text-3xl font-extrabold text-brand-blue-dark">{jobs.filter((j) => j.status === "APPROVED").length}</p></div>
       </div>
 
       <section aria-labelledby="vagas-titulo" className="flex flex-col gap-3">
         <h2 id="vagas-titulo" className="text-lg font-bold text-ink">Minhas vagas</h2>
-        {(jobs ?? []).length === 0 ? (
+        {jobs.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-muted">Nenhuma vaga publicada ainda.</p>
         ) : (
           <ul className="flex flex-col gap-2">
-            {(jobs ?? []).map((j) => (
+            {jobs.map((j) => (
               <li key={j.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
                 <span className="font-semibold text-ink">{j.title}</span>
                 <span className="text-sm text-muted">{JOB_STATUS[j.status] ?? j.status} · {formatDate(j.created_at)}</span>
@@ -157,5 +189,13 @@ export default async function EmpresaPage({ searchParams }: { searchParams: Prom
         )}
       </section>
     </div>
+  );
+}
+
+export default function EmpresaPage() {
+  return (
+    <Suspense fallback={<p className="text-sm text-muted">Carregando…</p>}>
+      <EmpresaContent />
+    </Suspense>
   );
 }

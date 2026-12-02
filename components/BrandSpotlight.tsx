@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { SiteContent } from "@/lib/site-content";
 import { Reveal } from "@/components/Reveal";
+import { assetUrl } from "@/lib/base-path";
 
 /** Destaque da marca (@portofranco.online) e chamada de divulgação. Tudo editável no painel admin. */
 export function BrandSpotlight({ brand, highlight }: Pick<SiteContent, "brand" | "highlight">) {
@@ -19,7 +20,7 @@ export function BrandSpotlight({ brand, highlight }: Pick<SiteContent, "brand" |
             className="group flex h-full items-center gap-5 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:ring-brand-blue hover:shadow-md"
           >
             <span className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-surface">
-              <Image src={brand.logoUrl} alt={`Logo ${brand.title}`} width={80} height={80} unoptimized className="h-full w-full object-contain" />
+              <Image src={assetUrl(brand.logoUrl)} alt={`Logo ${brand.title}`} width={80} height={80} unoptimized className="h-full w-full object-contain" />
             </span>
             <span className="min-w-0">
               <span className="block text-xs font-semibold uppercase tracking-wide text-brand-blue-dark">{brand.title}</span>

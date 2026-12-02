@@ -1,6 +1,10 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { BrandSpotlight } from "@/components/BrandSpotlight";
+import { useSiteContent } from "@/components/ContentProvider";
 import { EmptyState } from "@/components/EmptyState";
 import { JobCard } from "@/components/JobCard";
 import { Reveal } from "@/components/Reveal";
@@ -8,19 +12,23 @@ import { SearchForm } from "@/components/SearchForm";
 import { StatsBar } from "@/components/StatsBar";
 import { CATEGORY_OPTIONS, CITY_OPTIONS } from "@/lib/reference";
 import { parseJobFilters } from "@/lib/search";
-import { getSiteContent } from "@/services/content";
-import { getFeaturedJobs, getPublicStats, searchJobs } from "@/services/jobs";
+import { getFeaturedJobs, getPublicStats, searchJobs, type PublicStats } from "@/services/jobs";
+import type { JobListItem } from "@/types/database";
 
-export const revalidate = 300;
+const ZERO_STATS: PublicStats = { jobs: 0, companies: 0, candidates: 0, applications: 0 };
 
-export default async function HomePage() {
-  const [content, stats, featured, recent] = await Promise.all([
-    getSiteContent(),
-    getPublicStats(),
-    getFeaturedJobs(4),
-    searchJobs(parseJobFilters({})),
-  ]);
-  const recentJobs = recent.items.slice(0, 6);
+function HomeContent() {
+  const { content } = useSiteContent();
+  const [stats, setStats] = useState<PublicStats>(ZERO_STATS);
+  const [featured, setFeatured] = useState<JobListItem[]>([]);
+  const [recent, setRecent] = useState<JobListItem[]>([]);
+
+  useEffect(() => {
+    getPublicStats().then(setStats);
+    getFeaturedJobs(4).then(setFeatured);
+    searchJobs(parseJobFilters({})).then((r) => setRecent(r.items.slice(0, 6)));
+  }, []);
+
   const { hero } = content;
 
   return (
@@ -62,11 +70,11 @@ export default async function HomePage() {
       <section aria-labelledby="recentes-titulo" className="flex flex-col gap-5">
         <div className="flex items-end justify-between gap-4">
           <h2 id="recentes-titulo" className="text-2xl font-extrabold text-ink">Vagas recentes</h2>
-          <Link href="/vagas" className="text-sm font-semibold text-brand-blue-dark hover:underline">Ver todas</Link>
+          <Link href="/vagas/" className="text-sm font-semibold text-brand-blue-dark hover:underline">Ver todas</Link>
         </div>
-        {recentJobs.length > 0 ? (
+        {recent.length > 0 ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {recentJobs.map((job, i) => (
+            {recent.map((job, i) => (
               <Reveal key={job.id} delay={i * 0.05}>
                 <JobCard job={job} />
               </Reveal>
@@ -88,7 +96,7 @@ export default async function HomePage() {
           {CATEGORY_OPTIONS.map((c, i) => (
             <li key={c.slug}>
               <Reveal delay={i * 0.02}>
-                <Link href={`/vagas?categoria=${c.slug}`} className="block rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-ink transition hover:-translate-y-0.5 hover:border-brand-green hover:shadow-sm">
+                <Link href={`/vagas/?categoria=${c.slug}`} className="block rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-ink transition hover:-translate-y-0.5 hover:border-brand-green hover:shadow-sm">
                   {c.name}
                 </Link>
               </Reveal>
@@ -102,7 +110,7 @@ export default async function HomePage() {
         <ul className="flex flex-wrap gap-2">
           {CITY_OPTIONS.map((c) => (
             <li key={c.slug}>
-              <Link href={`/vagas?cidade=${c.slug}`} className="inline-flex rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-ink hover:border-brand-blue">
+              <Link href={`/vagas/?cidade=${c.slug}`} className="inline-flex rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-ink hover:border-brand-blue">
                 {c.name}
               </Link>
             </li>
@@ -112,12 +120,12 @@ export default async function HomePage() {
 
       <section aria-labelledby="chamadas-titulo" className="grid gap-4 md:grid-cols-2">
         <h2 id="chamadas-titulo" className="sr-only">Para empresas e candidatos</h2>
-        <Link href="/entrar" className="group rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:ring-brand-green">
+        <Link href="/entrar/" className="group rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:ring-brand-green">
           <p className="text-sm font-semibold text-brand-blue-dark">Para candidatos</p>
           <p className="mt-2 text-xl font-bold text-ink">Crie seu perfil e envie seu currículo</p>
           <p className="mt-2 text-sm text-muted">Acompanhe suas candidaturas e receba novidades de vagas compatíveis.</p>
         </Link>
-        <Link href="/empresa/cadastro" className="group rounded-2xl bg-ink p-6 text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-brand-blue-dark">
+        <Link href="/empresa/cadastro/" className="group rounded-2xl bg-ink p-6 text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-brand-blue-dark">
           <p className="text-sm font-semibold text-brand-green">Para empresas</p>
           <p className="mt-2 text-xl font-bold">Cadastre sua empresa e publique vagas</p>
           <p className="mt-2 text-sm text-white/80">Cadastro com aprovação da equipe. Depois de verificada, sua empresa recebe o selo.</p>
@@ -125,4 +133,8 @@ export default async function HomePage() {
       </section>
     </div>
   );
+}
+
+export default function HomePage() {
+  return <HomeContent />;
 }

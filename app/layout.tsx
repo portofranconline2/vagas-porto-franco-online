@@ -1,12 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { ContentProvider } from "@/components/ContentProvider";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { PageTransition } from "@/components/PageTransition";
 import { getSiteUrl } from "@/lib/env";
+import { DEFAULT_SITE_CONTENT } from "@/lib/site-content";
 import { themeVars } from "@/lib/theme-vars";
-import { getSiteContent } from "@/services/content";
 import "./globals.css";
+import { assetUrl } from "@/lib/base-path";
 
 const siteUrl = getSiteUrl();
 
@@ -28,10 +30,10 @@ export const metadata: Metadata = {
     url: siteUrl,
   },
   robots: { index: true, follow: true },
-  manifest: "/manifest.webmanifest",
+  manifest: assetUrl("/manifest.webmanifest"),
   icons: {
-    icon: [{ url: "/brand/icon-192.png", sizes: "192x192", type: "image/png" }],
-    apple: [{ url: "/brand/icon-512.png", sizes: "512x512", type: "image/png" }],
+    icon: [{ url: assetUrl("/brand/icon-192.png"), sizes: "192x192", type: "image/png" }],
+    apple: [{ url: assetUrl("/brand/icon-512.png"), sizes: "512x512", type: "image/png" }],
   },
 };
 
@@ -41,10 +43,9 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
-  const content = await getSiteContent();
+export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="pt-BR" style={themeVars(content.theme)}>
+    <html lang="pt-BR" style={themeVars(DEFAULT_SITE_CONTENT.theme)}>
       <body className="min-h-screen font-sans antialiased">
         <a
           href="#conteudo"
@@ -52,11 +53,13 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         >
           Pular para o conteúdo
         </a>
-        <Header />
-        <main id="conteudo" className="mx-auto w-full max-w-6xl px-4 pb-16 pt-6 sm:pt-10">
-          <PageTransition>{children}</PageTransition>
-        </main>
-        <Footer />
+        <ContentProvider>
+          <Header />
+          <main id="conteudo" className="mx-auto w-full max-w-6xl px-4 pb-16 pt-6 sm:pt-10">
+            <PageTransition>{children}</PageTransition>
+          </main>
+          <Footer />
+        </ContentProvider>
       </body>
     </html>
   );

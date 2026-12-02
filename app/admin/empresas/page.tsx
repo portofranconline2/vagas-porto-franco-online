@@ -1,7 +1,8 @@
-import { setCompanyStatusAction } from "@/app/admin/actions";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+"use client";
 
-export const dynamic = "force-dynamic";
+import { useEffect, useState, type FormEvent } from "react";
+import { setCompanyStatusAction } from "@/app/admin/actions";
+import { getBrowserSupabase } from "@/lib/supabase/browser";
 
 const STATUS_LABEL: Record<string, string> = {
   PENDENTE: "Aguardando aprovação",
@@ -18,20 +19,62 @@ const ACTIONS: { status: string; label: string }[] = [
   { status: "SUSPENSA", label: "Suspender" },
 ];
 
-export default async function AdminEmpresas({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
-  const { ok, erro } = await searchParams;
-  const supabase = await createSupabaseServerClient();
-  const { data: companies } = supabase
-    ? await supabase.from("companies").select("id, trade_name, legal_name, status, is_verified").order("created_at", { ascending: false }).limit(100)
-    : { data: [] };
+interface CompanyAdminRow {
+  id: string;
+  trade_name: string;
+  legal_name: string;
+  status: string;
+}
+
+export default function AdminEmpresas() {
+  const [companies, setCompanies] = useState<CompanyAdminRow[] | null>(null);
+  const [aviso, setAviso] = useState<{ tipo: "ok" | "erro"; texto: string } | null>(null);
+
+  async function buscar(): Promise<CompanyAdminRow[] | null> {
+    const supabase = getBrowserSupabase();
+    if (!supabase) return null;
+    const { data } = await supabase
+      .from("companies")
+      .select("id, trade_name, legal_name, status")
+      .order("created_at", { ascending: false })
+      .limit(100);
+    return (data ?? []) as CompanyAdminRow[];
+  }
+
+  async function carregar() {
+    const rows = await buscar();
+    if (rows) setCompanies(rows);
+  }
+
+  useEffect(() => {
+    let alive = true;
+    buscar().then((rows) => {
+      if (alive && rows) setCompanies(rows);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  async function enviar(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const r = await setCompanyStatusAction(new FormData(e.currentTarget));
+    setAviso(r.ok ? { tipo: "ok", texto: "Alteração salva." } : { tipo: "erro", texto: r.error ?? "Não foi possível salvar." });
+    if (r.ok) carregar();
+  }
 
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-2xl font-extrabold text-ink">Empresas</h1>
-      {ok && <p role="status" className="rounded-lg bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900">Alteração salva.</p>}
-      {erro && <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm font-medium text-red-900">{erro}</p>}
+      {aviso && (
+        <p role={aviso.tipo === "ok" ? "status" : "alert"} className={`rounded-lg px-4 py-3 text-sm font-medium ${aviso.tipo === "ok" ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-900"}`}>
+          {aviso.texto}
+        </p>
+      )}
 
-      {(companies ?? []).length === 0 && (
+      {companies === null && <p className="text-sm text-muted">Carregando empresas…</p>}
+
+      {companies && companies.length === 0 && (
         <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-muted">Nenhuma empresa cadastrada ainda.</p>
       )}
 
@@ -44,7 +87,7 @@ export default async function AdminEmpresas({ searchParams }: { searchParams: Pr
             </div>
             <div className="flex flex-wrap gap-2">
               {ACTIONS.filter((a) => a.status !== co.status).map((a) => (
-                <form key={a.status} action={setCompanyStatusAction}>
+                <form key={a.status} onSubmit={enviar}>
                   <input type="hidden" name="id" value={co.id} />
                   <input type="hidden" name="status" value={a.status} />
                   <button type="submit" className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-ink hover:border-brand-blue">{a.label}</button>

@@ -1,11 +1,7 @@
-"use server";
-
-import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { slugify } from "@/lib/format";
 import { parseJobForm } from "@/lib/job-form";
-import { requireRole } from "@/lib/session";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { guard } from "@/lib/session";
+import { getBrowserSupabase } from "@/lib/supabase/browser";
 import { cleanText } from "@/lib/validate";
 
 function text(form: FormData, name: string): string {
@@ -17,8 +13,10 @@ function shortSuffix(): string {
   return Math.random().toString(36).slice(2, 8);
 }
 
-export async function registerCompanyAction(formData: FormData) {
-  await requireRole("/empresa/cadastro", ["candidate", "company"]);
+/** Cadastra a empresa do usuário logado. Devolve o caminho da próxima tela. */
+export async function registerCompanyAction(formData: FormData): Promise<string> {
+  const g = await guard("/empresa/cadastro/", ["candidate", "company"]);
+  if ("go" in g) return g.go;
 
   const legalName = cleanText(text(formData, "legal_name"), 150);
   const tradeName = cleanText(text(formData, "trade_name"), 120);
@@ -27,14 +25,14 @@ export async function registerCompanyAction(formData: FormData) {
   const responsible = cleanText(text(formData, "responsible_name"), 120);
   const responsibleRole = cleanText(text(formData, "responsible_role"), 80);
 
-  if (legalName.length < 3) redirect("/empresa/cadastro?erro=razao-social");
-  if (tradeName.length < 2) redirect("/empresa/cadastro?erro=nome-fantasia");
-  if (!/^\d{14}$/.test(cnpj)) redirect("/empresa/cadastro?erro=cnpj");
-  if (!Number.isFinite(cityId)) redirect("/empresa/cadastro?erro=cidade");
-  if (responsible.length < 3) redirect("/empresa/cadastro?erro=responsavel");
+  if (legalName.length < 3) return "/empresa/cadastro/?erro=razao-social";
+  if (tradeName.length < 2) return "/empresa/cadastro/?erro=nome-fantasia";
+  if (!/^\d{14}$/.test(cnpj)) return "/empresa/cadastro/?erro=cnpj";
+  if (!Number.isFinite(cityId)) return "/empresa/cadastro/?erro=cidade";
+  if (responsible.length < 3) return "/empresa/cadastro/?erro=responsavel";
 
-  const supabase = await createSupabaseServerClient();
-  if (!supabase) redirect("/empresa/cadastro?erro=servico");
+  const supabase = getBrowserSupabase();
+  if (!supabase) return "/empresa/cadastro/?erro=servico";
 
   const slug = `${slugify(tradeName) || "empresa"}-${shortSuffix()}`;
   const { error } = await supabase.rpc("register_company", {
@@ -48,30 +46,32 @@ export async function registerCompanyAction(formData: FormData) {
   });
   if (error) {
     const motivo = error.message.includes("já possui") ? "ja-tem-empresa" : "nao-foi-possivel";
-    redirect(`/empresa/cadastro?erro=${motivo}`);
+    return `/empresa/cadastro/?erro=${motivo}`;
   }
 
-  revalidatePath("/empresa");
-  redirect("/empresa?ok=cadastro");
+  return "/empresa/?ok=cadastro";
 }
 
-export async function createJobAction(formData: FormData) {
-  await requireRole("/empresa/vagas/nova", ["company"]);
+/** Envia uma vaga para aprovação. Devolve o caminho da próxima tela. */
+export async function createJobAction(formData: FormData): Promise<string> {
+  const g = await guard("/empresa/vagas/nova/", ["company"]);
+  if ("go" in g) return g.go;
+
   const parsed = parseJobForm(formData);
-  if (!parsed.ok) redirect(`/empresa/vagas/nova?erro=${encodeURIComponent(parsed.error)}`);
+  if (!parsed.ok) return `/empresa/vagas/nova/?erro=${encodeURIComponent(parsed.error)}`;
   const job = parsed.data;
 
-  const supabase = await createSupabaseServerClient();
-  if (!supabase) redirect("/empresa/vagas/nova?erro=servico");
+  const supabase = getBrowserSupabase();
+  if (!supabase) return "/empresa/vagas/nova/?erro=servico";
 
   const { data: company } = await supabase.from("companies").select("id").maybeSingle();
-  if (!company) redirect("/empresa/cadastro");
+  if (!company) return "/empresa/cadastro/";
 
   const [{ data: category }, { data: city }] = await Promise.all([
     supabase.from("job_categories").select("id").eq("slug", job.categorySlug).maybeSingle(),
     supabase.from("cities").select("id").eq("slug", job.citySlug).maybeSingle(),
   ]);
-  if (!category || !city) redirect("/empresa/vagas/nova?erro=cadastro-incompleto");
+  if (!category || !city) return "/empresa/vagas/nova/?erro=cadastro-incompleto";
 
   const { error } = await supabase.from("jobs").insert({
     company_id: company.id,
@@ -94,8 +94,7 @@ export async function createJobAction(formData: FormData) {
     experience: job.experience || null,
     status: "PENDING",
   });
-  if (error) redirect(`/empresa/vagas/nova?erro=${encodeURIComponent(error.message)}`);
+  if (error) return `/empresa/vagas/nova/?erro=${encodeURIComponent(error.message)}`;
 
-  revalidatePath("/empresa");
-  redirect("/empresa?ok=vaga");
+  return "/empresa/?ok=vaga";
 }

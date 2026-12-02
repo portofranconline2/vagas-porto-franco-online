@@ -39,7 +39,7 @@ export function JobCard({ job }: { job: JobListItem }) {
         </div>
         <div className="min-w-0 pr-16">
           <h2 className="line-clamp-2 text-base font-bold leading-snug text-ink">
-            <Link href={`/vagas/${job.slug}`} className="after:absolute after:inset-0 focus:outline-none">
+            <Link href={`/vaga/?s=${job.slug}`} className="after:absolute after:inset-0 focus:outline-none">
               {job.title}
             </Link>
           </h2>

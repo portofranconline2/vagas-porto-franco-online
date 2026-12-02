@@ -30,7 +30,7 @@ export function buildJobPostingJsonLd(job: JobDetail) {
       name: job.company?.trade_name ?? "Empresa",
       ...(job.company?.logo_url ? { logo: job.company.logo_url } : {}),
     },
-    url: `${base}/vagas/${job.slug}`,
+    url: `${base}/vaga/?s=${job.slug}`,
     identifier: { "@type": "PropertyValue", name: "Vagas Porto Franco Online", value: job.id },
     jobLocation: {
       "@type": "Place",
