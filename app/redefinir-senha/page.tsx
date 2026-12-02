@@ -16,10 +16,7 @@ export default function RedefinirSenhaPage() {
   useEffect(() => {
     document.title = "Nova senha | Vagas Porto Franco Online";
     const supabase = getBrowserSupabase();
-    if (!supabase) {
-      setPronto(false);
-      return;
-    }
+    if (!supabase) return;
     // O Supabase lê o link do e-mail (na própria URL) e cria a sessão de recuperação.
     const { data } = supabase.auth.onAuthStateChange((_evento, session) => {
       if (session) setPronto(true);
