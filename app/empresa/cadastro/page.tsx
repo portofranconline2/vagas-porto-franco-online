@@ -5,6 +5,7 @@ import { Suspense, useEffect, useState, type FormEvent } from "react";
 import { registerCompanyAction } from "@/app/empresa/actions";
 import { useRequireRole } from "@/lib/use-require-role";
 import { getCities, type CityRow } from "@/services/cities";
+import { ExampleBox } from "@/components/ExampleBox";
 
 const ERROS: Record<string, string> = {
   "razao-social": "Informe a razão social.",
@@ -57,6 +58,17 @@ function EmpresaCadastroContent() {
 
       {ok === "conta" && <p role="status" className="rounded-lg bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900">Conta criada! Agora cadastre os dados da sua empresa.</p>}
       {msg && <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm font-medium text-red-900">{msg}</p>}
+
+      <ExampleBox title="como preencher (empresa fictícia)">
+        <ul className="grid gap-1.5 sm:grid-cols-2">
+          <li><span className="text-muted">Razão social:</span> Mercado Silva Comércio Ltda</li>
+          <li><span className="text-muted">Nome fantasia:</span> Mercado Silva</li>
+          <li><span className="text-muted">CNPJ:</span> 12.345.678/0001-90</li>
+          <li><span className="text-muted">Cidade:</span> Porto Franco - MA</li>
+          <li><span className="text-muted">Responsável:</span> Maria Silva</li>
+          <li><span className="text-muted">Cargo:</span> Proprietária</li>
+        </ul>
+      </ExampleBox>
 
       <form onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5 sm:col-span-2"><label className={label} htmlFor="legal_name">Razão social</label>

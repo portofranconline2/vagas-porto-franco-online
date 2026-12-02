@@ -8,6 +8,7 @@ import { formatDate } from "@/lib/format";
 import { useRequireRole } from "@/lib/use-require-role";
 import { getBrowserSupabase } from "@/lib/supabase/browser";
 import { getCities, type CityRow } from "@/services/cities";
+import { ExampleBox } from "@/components/ExampleBox";
 
 const STATUS_LABEL: Record<string, string> = {
   ENVIADA: "Enviada",
@@ -142,9 +143,14 @@ function CandidatoContent() {
       <section aria-labelledby="candidaturas-titulo" className="flex flex-col gap-3">
         <h2 id="candidaturas-titulo" className="text-lg font-bold text-ink">Minhas candidaturas</h2>
         {apps.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-muted">
-            Você ainda não se candidatou. <Link href="/vagas/" className="font-semibold text-brand-blue-dark hover:underline">Ver vagas abertas</Link>
-          </p>
+          <ExampleBox title="como se candidatar em 3 passos">
+            <ol className="grid gap-2 sm:grid-cols-3">
+              <li className="rounded-xl bg-white p-3"><span className="font-bold text-brand-blue-dark">1.</span> Busque uma vaga, por exemplo “Vendedor”</li>
+              <li className="rounded-xl bg-white p-3"><span className="font-bold text-brand-blue-dark">2.</span> Marque a autorização e clique em <strong>Candidatar-se</strong></li>
+              <li className="rounded-xl bg-white p-3"><span className="font-bold text-brand-blue-dark">3.</span> Acompanhe o andamento aqui, nesta página</li>
+            </ol>
+            <Link href="/vagas/" className="mt-3 inline-flex font-semibold text-brand-blue-dark hover:underline">Ver vagas abertas →</Link>
+          </ExampleBox>
         ) : (
           <ul className="flex flex-col gap-3">
             {apps.map((a) => (

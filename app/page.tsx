@@ -14,6 +14,7 @@ import { CATEGORY_OPTIONS, CITY_OPTIONS } from "@/lib/reference";
 import { parseJobFilters } from "@/lib/search";
 import { getFeaturedJobs, getPublicStats, searchJobs, type PublicStats } from "@/services/jobs";
 import type { JobListItem } from "@/types/database";
+import { ExampleChips } from "@/components/ExampleChips";
 
 const ZERO_STATS: PublicStats = { jobs: 0, companies: 0, candidates: 0, applications: 0 };
 
@@ -47,6 +48,9 @@ function HomeContent() {
         </Reveal>
         <Reveal delay={0.1} className="relative mt-8 max-w-3xl">
           <SearchForm />
+        </Reveal>
+        <Reveal delay={0.15} className="relative mt-4">
+          <ExampleChips />
         </Reveal>
         <Reveal delay={0.2} className="relative mt-6 flex flex-wrap gap-3">
           <Link href="/cadastro/" className="rounded-xl bg-brand-green px-5 py-3 text-sm font-bold text-ink transition hover:bg-brand-green-dark hover:text-white">

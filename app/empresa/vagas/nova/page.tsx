@@ -6,6 +6,7 @@ import { createJobAction } from "@/app/empresa/actions";
 import { CATEGORY_OPTIONS, CITY_OPTIONS } from "@/lib/reference";
 import { CONTRACT_OPTIONS, WORK_MODEL_OPTIONS } from "@/lib/search";
 import { useRequireRole } from "@/lib/use-require-role";
+import { ExampleBox } from "@/components/ExampleBox";
 
 const field = "h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-ink focus:border-brand-blue";
 const area = "rounded-xl border border-slate-200 bg-white p-3 text-sm text-ink focus:border-brand-blue";
@@ -38,6 +39,15 @@ function NovaVagaContent() {
       </div>
 
       {erro && <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm font-medium text-red-900">{erro}</p>}
+
+      <ExampleBox title="uma vaga preenchida">
+        <ul className="grid gap-1.5">
+          <li><span className="text-muted">Título:</span> Auxiliar administrativo</li>
+          <li><span className="text-muted">Cidade e contratação:</span> Porto Franco · CLT · Presencial</li>
+          <li><span className="text-muted">Salário:</span> 1.650 a 1.800 (use vírgula ou ponto)</li>
+          <li><span className="text-muted">Descrição:</span> Atender clientes por telefone e WhatsApp, organizar arquivos e emitir notas. Horário comercial, de segunda a sexta.</li>
+        </ul>
+      </ExampleBox>
 
       <form onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5 sm:col-span-2"><label className={label} htmlFor="title">Título da vaga</label>
