@@ -28,6 +28,13 @@ export const metadata: Metadata = {
     title: "Vagas Porto Franco Online",
     description: "Portal de empregos de Porto Franco e região.",
     url: siteUrl,
+    images: [{ url: assetUrl("/brand/og-image.png"), width: 1200, height: 630, alt: "Logo Porto Franco Online" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Vagas Porto Franco Online",
+    description: "Portal de empregos de Porto Franco e região.",
+    images: [assetUrl("/brand/og-image.png")],
   },
   robots: { index: true, follow: true },
   manifest: assetUrl("/manifest.webmanifest"),
