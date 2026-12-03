@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { assetUrl } from "@/lib/base-path";
+import { InstagramLink } from "@/components/InstagramLink";
 
 export function Header() {
   return (
@@ -15,6 +16,7 @@ export function Header() {
         </Link>
 
         <nav aria-label="Principal" className="flex items-center gap-1 text-sm font-medium sm:gap-3">
+          <span className="hidden sm:inline-flex"><InstagramLink mostrarHandle={false} /></span>
           <Link href="/vagas" className="rounded-lg px-3 py-2 text-ink hover:bg-surface">
             Vagas
           </Link>

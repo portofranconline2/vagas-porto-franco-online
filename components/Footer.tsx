@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { assetUrl } from "@/lib/base-path";
+import { InstagramLink } from "@/components/InstagramLink";
 
 export function Footer() {
   const year = new Date().getFullYear();
@@ -11,6 +12,7 @@ export function Footer() {
           <Image src={assetUrl("/brand/logo-oficial.png")} alt="Porto Franco Online" width={136} height={89} unoptimized className="h-20 w-auto object-contain" />
           <p className="mt-3 font-bold text-brand-blue-dark">Vagas Porto Franco Online</p>
           <p className="mt-2 text-sm text-muted">Portal de empregos de Porto Franco e região.</p>
+          <div className="mt-4"><InstagramLink /></div>
         </div>
         <nav aria-label="Rodapé" className="flex flex-col gap-2 text-sm">
           <Link href="/vagas" className="text-ink hover:underline">Buscar vagas</Link>

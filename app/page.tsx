@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { BrandSpotlight } from "@/components/BrandSpotlight";
 import { ExampleChips } from "@/components/ExampleChips";
@@ -189,7 +190,8 @@ function HomeContent() {
         {hero.imageUrl && (
           <Image src={hero.imageUrl} alt="" fill unoptimized priority className="object-cover opacity-30" />
         )}
-        <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-brand-green/30 blur-3xl" />
+        <motion.div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-brand-green/30 blur-3xl" animate={{ x: [0, -24, 0], y: [0, 18, 0] }} transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }} />
+        <motion.div aria-hidden="true" className="pointer-events-none absolute -bottom-20 left-1/3 h-56 w-56 rounded-full bg-brand-blue-dark/40 blur-3xl" animate={{ x: [0, 30, 0], y: [0, -14, 0] }} transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }} />
         <Reveal className="relative max-w-2xl">
           <p className="text-sm font-semibold uppercase tracking-widest text-brand-green">{hero.eyebrow}</p>
           <h1 id="hero-titulo" className="mt-3 text-3xl font-extrabold leading-tight sm:text-5xl">
