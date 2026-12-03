@@ -4,6 +4,10 @@ Portal de empregos de Porto Franco e região. Projeto separado dentro do reposit
 `portofranconline/portofranco.online`, em `vagas-porto-franco-online/`. Não altera o site atual
 (`index.html`, `painel/`, `publicidade/`, `sql/` etc.).
 
+## Documentação
+
+Tutorial completo (rodar, publicar, administrar e resolver erros): [docs/TUTORIAL.md](docs/TUTORIAL.md).
+
 ## Status desta etapa
 
 | Área | Situação |
@@ -16,10 +20,10 @@ Portal de empregos de Porto Franco e região. Projeto separado dentro do reposit
 | PWA: manifest, ícones, tema | Pronta |
 | Banco: 4 migrations com RLS em 17 tabelas, papéis no servidor, Storage privado | Pronta (validada, ver abaixo) |
 | Políticas de Privacidade e Termos de Uso | Versões iniciais, revisar antes do lançamento |
-| Cadastro e login de candidato, perfil, currículo, candidaturas | **Pendente (próxima etapa)** |
-| Cadastro de empresa, aprovação, painel da empresa | **Pendente** |
-| Painel administrativo, denúncias, estatísticas do admin | **Pendente** |
-| Notificações (e-mail, push, WhatsApp) | **Pendente** (estrutura de tabela pronta) |
+| Cadastro e login de candidato, perfil, currículo, candidaturas | Pronta |
+| Cadastro de empresa, aprovação, painel da empresa | Pronta |
+| Painel administrativo (conteúdo, vídeo, foto, vagas, empresas, candidatos) | Pronta |
+| Notificações (e-mail, push, WhatsApp) | Pendente (estrutura de tabela pronta) |
 
 ## Tecnologias
 
