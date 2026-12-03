@@ -46,12 +46,12 @@ export const SITE_CONTENT_KEYS = {
 
 export const DEFAULT_SITE_CONTENT: SiteContent = {
   theme: {
-    brand: "#0479a6",
-    brandDark: "#035a7c",
-    accent: "#00d48a",
-    accentDark: "#00a86d",
-    ink: "#0b2a3c",
-    surface: "#f5f9fb",
+    brand: "#c1ff65",
+    brandDark: "#a8e645",
+    accent: "#c1ff65",
+    accentDark: "#a8e645",
+    ink: "#f3f3f2",
+    surface: "#0b0d0c",
   },
   hero: {
     eyebrow: "Porto Franco e região",

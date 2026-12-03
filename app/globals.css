@@ -1,32 +1,81 @@
 @import "tailwindcss";
+@import url("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;800&family=Manrope:wght@400;600;700;800&display=swap");
 
 /* Cores do tema vêm de variáveis CSS. O admin altera os valores no painel,
-   e o layout injeta os valores salvos no <html>. Os padrões são da logo oficial (Marca/). */
+   e o layout injeta os valores salvos no <html>. Os padrões seguem o visual escuro da Máquina de Reels. */
 @theme {
   --color-brand-blue: var(--brand-blue);
   --color-brand-blue-dark: var(--brand-blue-dark);
   --color-brand-green: var(--brand-green);
   --color-brand-green-dark: var(--brand-green-dark);
   --color-ink: var(--ink);
-  --color-muted: #5b7083;
+  --color-muted: #aeb7ad;
   --color-surface: var(--surface);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Inter Tight", "Manrope", sans-serif;
 }
 
 :root {
-  color-scheme: light;
-  --brand-blue: #0479a6;
-  --brand-blue-dark: #035a7c;
-  --brand-green: #00d48a;
-  --brand-green-dark: #00a86d;
-  --ink: #0b2a3c;
-  --surface: #f5f9fb;
+  color-scheme: dark;
+  --brand-blue: #c1ff65;
+  --brand-blue-dark: #a8e645;
+  --brand-green: #c1ff65;
+  --brand-green-dark: #a8e645;
+  --ink: #f3f3f2;
+  --surface: #0b0d0c;
+  --panel: #131714;
+  --line: #30372f;
+}
+
+html {
+  scrollbar-width: thin;
+  scrollbar-color: #595754 transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #595754;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #7a7873;
+  background-clip: padding-box;
 }
 
 body {
   background: var(--surface);
   color: var(--ink);
+  font-family: "Manrope", ui-sans-serif, system-ui, sans-serif;
 }
+
+h1, h2, h3 {
+  font-family: "Inter Tight", "Manrope", sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/* Superfícies escuras: as classes claras antigas viram painéis do mesmo tom escuro */
+.bg-white { background-color: var(--panel); }
+.bg-surface { background-color: var(--surface); }
+.bg-ink { background-color: var(--panel); }
+.bg-white\/95 { background-color: rgb(19 23 20 / 0.95); }
+.bg-slate-50 { background-color: var(--panel); }
+.border-slate-200 { border-color: var(--line); }
+.border-slate-100 { border-color: #22281f; }
+.ring-slate-200 { --tw-ring-color: var(--line); }
+.ring-ink { --tw-ring-color: var(--line); }
+.text-muted { color: #aeb7ad; }
+
+/* Botões em verde-limão levam texto escuro para ter contraste */
+.bg-brand-blue, .bg-brand-green { color: #0b0d0c; }
+.bg-brand-blue.text-white, .bg-brand-green.text-ink { color: #0b0d0c; }
 
 /* Foco visível para navegação por teclado */
 :focus-visible {

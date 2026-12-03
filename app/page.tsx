@@ -186,7 +186,7 @@ function HomeContent() {
 
   return (
     <div className="flex flex-col gap-14">
-      <section aria-labelledby="hero-titulo" className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-blue-dark via-brand-blue to-brand-blue px-5 py-10 text-white shadow-lg sm:px-10 sm:py-14">
+      <section aria-labelledby="hero-titulo" className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#1f271f] via-[#131714] to-[#0b0d0c] px-5 py-10 text-white shadow-lg ring-1 ring-[#30372f] sm:px-10 sm:py-14">
         {hero.imageUrl && (
           <Image src={hero.imageUrl} alt="" fill unoptimized priority className="object-cover opacity-30" />
         )}
