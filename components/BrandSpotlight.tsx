@@ -20,7 +20,11 @@ export function BrandSpotlight({ brand, highlight }: Pick<SiteContent, "brand" |
             className="group flex h-full items-center gap-5 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:ring-brand-blue hover:shadow-md"
           >
             <span className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-surface">
-              <Image src={assetUrl(brand.logoUrl)} alt={`Logo ${brand.title}`} width={80} height={80} unoptimized className="h-full w-full object-contain" />
+              {brand.avatarUrl ? (
+                <Image src={brand.avatarUrl} alt={`Foto de perfil ${brand.title}`} width={80} height={80} unoptimized className="h-full w-full rounded-full object-cover" />
+              ) : (
+                <Image src={assetUrl(brand.logoUrl)} alt={`Logo ${brand.title}`} width={80} height={80} unoptimized className="h-full w-full object-contain" />
+              )}
             </span>
             <span className="min-w-0">
               <span className="block text-xs font-semibold uppercase tracking-wide text-brand-blue-dark">{brand.title}</span>

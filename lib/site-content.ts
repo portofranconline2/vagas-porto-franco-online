@@ -31,7 +31,8 @@ export interface SiteContent {
     surface: string;
   };
   hero: { eyebrow: string; title: string; subtitle: string; imageUrl: string };
-  brand: { enabled: boolean; title: string; handle: string; url: string; text: string; logoUrl: string };
+  brand: { enabled: boolean; title: string; handle: string; url: string; text: string; logoUrl: string; avatarUrl: string };
+  video: { url: string };
   highlight: { enabled: boolean; title: string; text: string; ctaLabel: string; ctaUrl: string };
   sections: SectionItem[];
 }
@@ -42,6 +43,7 @@ export const SITE_CONTENT_KEYS = {
   brand: "site.brand",
   highlight: "site.highlight",
   sections: "site.sections",
+  video: "site.video",
 } as const;
 
 export const DEFAULT_SITE_CONTENT: SiteContent = {
@@ -66,7 +68,9 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     url: "https://www.instagram.com/portofranco.online/",
     text: "Conheça o Porto Franco Online: notícias, serviços e oportunidades da nossa região.",
     logoUrl: "/brand/logo-oficial.png",
+    avatarUrl: "",
   },
+  video: { url: "" },
   highlight: {
     enabled: true,
     title: "Divulgue sua vaga em destaque",
@@ -108,7 +112,9 @@ export function mergeSiteContent(rows: Row[]): SiteContent {
       url: safeUrl(b.url, d.brand.url),
       text: cleanText(b.text, 240, d.brand.text),
       logoUrl: safeUrl(b.logoUrl, d.brand.logoUrl),
+      avatarUrl: safeUrl(b.avatarUrl, ""),
     },
+    video: { url: safeUrl(obj(byKey.get(SITE_CONTENT_KEYS.video)).url, "") },
     highlight: {
       enabled: toBool(hl.enabled, d.highlight.enabled),
       title: cleanText(hl.title, 100, d.highlight.title),
@@ -174,7 +180,9 @@ export function contentFromForm(form: FormData, current: SiteContent): Record<st
       url: safeUrl(str("brand_url"), c.brand.url),
       text: cleanText(str("brand_text"), 240, c.brand.text),
       logoUrl: safeUrl(str("brand_logoUrl"), c.brand.logoUrl),
+      avatarUrl: safeUrl(str("brand_avatarUrl"), c.brand.avatarUrl),
     },
+    [SITE_CONTENT_KEYS.video]: { url: safeUrl(str("video_url"), c.video.url) },
     [SITE_CONTENT_KEYS.sections]: { items: sectionsFromForm(form, c.sections) },
     [SITE_CONTENT_KEYS.highlight]: {
       enabled: toBool(str("highlight_enabled"), false),

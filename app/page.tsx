@@ -43,6 +43,7 @@ function HomeContent() {
   }, []);
 
   const { hero } = content;
+  const videoUrl = content.video.url || assetUrl("/video/porto-franco-online.mp4");
 
   const blocos: Record<SectionKey, ReactNode> = {
     estatisticas: (
@@ -131,10 +132,10 @@ function HomeContent() {
             preload="metadata"
             aria-label="Vídeo de apresentação do Porto Franco Online"
             className="aspect-[9/16] w-full rounded-2xl bg-ink shadow-lg"
-            src={assetUrl("/video/porto-franco-online.mp4")}
+            src={videoUrl}
           />
           <a
-            href={assetUrl("/video/porto-franco-online.mp4")}
+            href={videoUrl}
             download="porto-franco-online.mp4"
             className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-brand-green text-sm font-bold text-ink hover:bg-brand-green-dark hover:text-white"
           >

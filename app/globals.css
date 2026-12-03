@@ -30,6 +30,12 @@
 html {
   scrollbar-width: thin;
   scrollbar-color: #595754 transparent;
+  scroll-behavior: smooth;
+}
+
+/* Ao clicar num link de âncora, a tela desliza até a seção sem esconder o título sob o cabeçalho */
+[id] {
+  scroll-margin-top: 96px;
 }
 
 ::-webkit-scrollbar {
@@ -94,6 +100,9 @@ h1, h2, h3 {
 
 /* Respeita quem prefere menos movimento */
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *,
   *::before,
   *::after {

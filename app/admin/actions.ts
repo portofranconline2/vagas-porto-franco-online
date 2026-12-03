@@ -49,6 +49,20 @@ async function uploadImage(supabase: SupabaseClient, file: FormDataEntryValue | 
   return supabase.storage.from("site-media").getPublicUrl(path).data.publicUrl;
 }
 
+const VIDEO_TYPES: Record<string, string> = { "video/mp4": "mp4" };
+const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
+
+/** Envia o vídeo de apresentação (MP4, até 50 MB) para o bucket site-media. */
+async function uploadVideo(supabase: SupabaseClient, file: FormDataEntryValue | null, folder: string): Promise<string | null> {
+  if (!(file instanceof File) || file.size === 0) return null;
+  if (!VIDEO_TYPES[file.type]) throw new Error("Formato de vídeo não permitido. Use MP4.");
+  if (file.size > MAX_VIDEO_BYTES) throw new Error("Vídeo maior que 50 MB. Comprima antes de enviar.");
+  const path = `${folder}/${Date.now()}.mp4`;
+  const { error } = await supabase.storage.from("site-media").upload(path, file, { contentType: "video/mp4", upsert: false });
+  if (error) throw new Error(`Falha ao enviar vídeo: ${error.message}`);
+  return supabase.storage.from("site-media").getPublicUrl(path).data.publicUrl;
+}
+
 /** Salva textos, cores, destaque da marca e fotos do site. */
 export async function saveSiteContentAction(formData: FormData): Promise<Result> {
   const auth = await requireAdminClient();
@@ -60,9 +74,13 @@ export async function saveSiteContentAction(formData: FormData): Promise<Result>
 
   let heroImage: string | null;
   let logo: string | null;
+  let avatar: string | null;
+  let video: string | null;
   try {
     heroImage = await uploadImage(supabase, formData.get("hero_image"), "site/hero");
     logo = await uploadImage(supabase, formData.get("brand_logo"), "site/logo");
+    avatar = await uploadImage(supabase, formData.get("brand_avatar"), "site/avatar");
+    video = await uploadVideo(supabase, formData.get("video_file"), "site/video");
   } catch (e) {
     return { ok: false, error: (e as Error).message };
   }
@@ -70,6 +88,8 @@ export async function saveSiteContentAction(formData: FormData): Promise<Result>
   const values = contentFromForm(formData, current) as Record<string, Record<string, unknown>>;
   if (heroImage) values[SITE_CONTENT_KEYS.hero].imageUrl = heroImage;
   if (logo) values[SITE_CONTENT_KEYS.brand].logoUrl = logo;
+  if (avatar) values[SITE_CONTENT_KEYS.brand].avatarUrl = avatar;
+  if (video) values[SITE_CONTENT_KEYS.video].url = video;
 
   for (const key of Object.keys(values)) {
     const { error } = await supabase.from("settings").upsert({ key, value: values[key] }, { onConflict: "key" });

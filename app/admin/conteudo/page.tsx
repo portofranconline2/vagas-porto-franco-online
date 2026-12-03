@@ -89,6 +89,29 @@ export default function ConteudoPage() {
             <Image src={assetUrl(c.brand.logoUrl || DEFAULT_SITE_CONTENT.brand.logoUrl)} alt="Logo atual" width={80} height={80} unoptimized className="h-16 w-16 rounded-xl bg-surface object-contain" />
             <input id="brand_logo" name="brand_logo" type="file" accept="image/png,image/jpeg,image/webp" className="text-sm" />
           </div>
+          <div className="flex flex-col gap-2">
+            <label className={label} htmlFor="brand_avatar">Imagem de perfil da marca (foto redonda, PNG, JPG ou WEBP, até 5 MB)</label>
+            {c.brand.avatarUrl ? (
+              <Image src={c.brand.avatarUrl} alt="Imagem de perfil atual" width={80} height={80} unoptimized className="h-16 w-16 rounded-full bg-surface object-cover" />
+            ) : (
+              <p className="text-xs text-muted">Nenhuma foto enviada. O site mostra a logo.</p>
+            )}
+            <input id="brand_avatar" name="brand_avatar" type="file" accept="image/png,image/jpeg,image/webp" className="text-sm" />
+          </div>
+        </fieldset>
+
+        <fieldset className="flex flex-col gap-4 rounded-2xl bg-white p-5 ring-1 ring-slate-200">
+          <legend className="text-sm font-extrabold uppercase tracking-wide text-brand-blue-dark">Vídeo de apresentação</legend>
+          <p className="text-sm text-muted">Envie um vídeo MP4 de até 50 MB. Ele aparece na seção &quot;Veja como funciona&quot; da página inicial, com botão para baixar.</p>
+          {c.video.url ? (
+            <video src={c.video.url} controls preload="metadata" className="aspect-[9/16] w-40 rounded-xl bg-ink" />
+          ) : (
+            <p className="text-xs text-muted">Nenhum vídeo enviado ainda. O site usa o vídeo padrão do projeto.</p>
+          )}
+          <div className="flex flex-col gap-2">
+            <label className={label} htmlFor="video_file">Trocar o vídeo (MP4)</label>
+            <input id="video_file" name="video_file" type="file" accept="video/mp4" className="text-sm" />
+          </div>
         </fieldset>
 
         <fieldset className="grid gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
