@@ -6,7 +6,7 @@ import { credentials, login } from "./auth";
 const cand = credentials("TEST_CANDIDATE");
 test.skip(!cand, "defina TEST_CANDIDATE_EMAIL e TEST_CANDIDATE_PASSWORD para rodar este teste");
 
-const VAGA = "/vaga/?s=dev-auxiliar-administrativo-teste";
+const VAGA = "./vaga/?s=dev-auxiliar-administrativo-teste";
 
 test("candidato se candidata com autorização e vê a candidatura", async ({ page }) => {
   await login(page, cand!.email, cand!.password);
@@ -36,6 +36,6 @@ test("segunda candidatura para a mesma vaga é bloqueada", async ({ page }) => {
 
 test("candidato não acessa o painel administrativo", async ({ page }) => {
   await login(page, cand!.email, cand!.password);
-  await page.goto("/admin");
+  await page.goto("./admin");
   await expect(page).toHaveURL(/\/entrar\?motivo=sem-permissao/);
 });
