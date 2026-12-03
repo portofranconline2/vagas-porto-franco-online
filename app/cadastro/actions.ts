@@ -1,3 +1,5 @@
+import { BASE_PATH } from "@/lib/base-path";
+import { getSiteUrl } from "@/lib/env";
 import { getBrowserSupabase } from "@/lib/supabase/browser";
 import { cleanText } from "@/lib/validate";
 
@@ -20,15 +22,24 @@ export async function signUpCandidateAction(formData: FormData): Promise<string>
   const supabase = getBrowserSupabase();
   if (!supabase) return "/cadastro/?erro=servico";
 
+  // O link do e-mail volta para a tela de entrar do site (e não para a URL padrão do projeto).
+  // Telefone, WhatsApp, cidade e próxima tela ficam guardados na conta até a primeira entrada confirmada.
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { full_name: name } },
+    options: {
+      emailRedirectTo: `${getSiteUrl()}${BASE_PATH}/entrar/`,
+      data: {
+        full_name: name,
+        pendente_perfil: { phone, whatsapp, city_id: Number.isFinite(cityId) ? cityId : null },
+        proxima_tela: proximaTela,
+      },
+    },
   });
   if (error) return `/cadastro/?erro=${encodeURIComponent(error.message)}`;
 
   if (!data.session) {
-    // Confirmação de e-mail ativa no projeto: o perfil é criado no primeiro login.
+    // Confirmação de e-mail ativa no projeto: o perfil é concluído quando o link for aberto.
     return `/entrar/?motivo=confirmar-email&next=${encodeURIComponent(proximaTela)}`;
   }
 

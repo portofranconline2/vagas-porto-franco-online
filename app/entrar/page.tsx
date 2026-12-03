@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState, type FormEvent } from "react";
-import { signInAction } from "@/app/entrar/actions";
+import { Suspense, useEffect, useState, type FormEvent } from "react";
+import { continuarAposConfirmacaoAction, reenviarConfirmacaoAction, signInAction } from "@/app/entrar/actions";
 
 const MENSAGENS: Record<string, string> = {
   dados: "Informe e-mail e senha.",
@@ -11,9 +11,15 @@ const MENSAGENS: Record<string, string> = {
   "sem-permissao": "Esta conta não tem permissão para esta área.",
   login: "Entre para acessar esta área.",
   candidatura: "Entre ou crie sua conta para se candidatar à vaga.",
-  "confirmar-email": "Enviamos um link de confirmação para o seu e-mail. Confirme e depois entre aqui.",
+  "confirmar-email": "Enviamos um link de confirmação para o seu e-mail. Abra o link e depois entre aqui.",
+  "email-confirmado": "E-mail confirmado! Concluindo o seu cadastro…",
+  "nao-confirmado": "Seu e-mail ainda não foi confirmado. Abra o link que enviamos (veja também a caixa de spam) ou peça um novo abaixo.",
+  "link-expirado": "Este link de confirmação expirou ou já foi usado. Peça um novo e-mail abaixo.",
   configuracao: "Serviço indisponível no momento.",
 };
+
+/** Motivos em que faz sentido pedir um novo e-mail de confirmação. */
+const PEDE_REENVIO = ["confirmar-email", "nao-confirmado", "link-expirado"];
 
 function EntrarContent() {
   const params = useSearchParams();
@@ -24,6 +30,24 @@ function EntrarContent() {
   const destino = next ?? (vaga ? `/vaga/?s=${vaga}` : undefined);
   const aviso = MENSAGENS[motivo];
   const [sending, setSending] = useState(false);
+  const [retorno, setRetorno] = useState<string | null>(null);
+
+  // Abriu o link do e-mail: a sessão já existe, então o cadastro é concluído e o usuário segue para a área dele.
+  useEffect(() => {
+    if (motivo !== "email-confirmado") return;
+    let alive = true;
+    continuarAposConfirmacaoAction().then((caminho) => {
+      if (alive) router.replace(caminho);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [motivo, router]);
+
+  async function reenviar() {
+    const email = (document.getElementById("email") as HTMLInputElement | null)?.value ?? "";
+    setRetorno(await reenviarConfirmacaoAction(email));
+  }
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -60,6 +84,16 @@ function EntrarContent() {
           {sending ? "Entrando…" : "Entrar"}
         </button>
       </form>
+
+      {PEDE_REENVIO.includes(motivo) && (
+        <div className="flex flex-col gap-2 rounded-xl bg-surface p-4 text-sm">
+          <p className="text-muted">Digite o e-mail do cadastro acima e peça um novo link de confirmação.</p>
+          <button type="button" onClick={reenviar} className="h-11 rounded-xl border border-brand-blue font-semibold text-brand-blue-dark hover:bg-white">
+            Reenviar e-mail de confirmação
+          </button>
+          {retorno && <p role="status" className="text-sm text-ink">{retorno}</p>}
+        </div>
+      )}
 
       <div className="flex flex-col gap-2 rounded-xl bg-surface p-4 text-center text-sm text-muted">
         <p>Não tem conta? <Link href="/cadastro/" className="font-semibold text-brand-blue-dark hover:underline">Quero uma vaga (candidato)</Link></p>

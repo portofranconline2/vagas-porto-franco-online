@@ -38,8 +38,19 @@ export function ContentProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Link do e-mail de recuperação de senha: leva para a tela de nova senha, mantendo o link.
     const hash = window.location.hash;
+    const emEntrar = window.location.pathname.includes("/entrar");
     if (hash.includes("type=recovery") && !window.location.pathname.includes("/redefinir-senha")) {
       window.location.replace(`${BASE_PATH}/redefinir-senha/${hash}`);
+      return;
+    }
+    // Link de confirmação vencido ou já usado: o Supabase devolve um erro no endereço.
+    if (hash.includes("error_code=otp_expired") || hash.includes("error=access_denied")) {
+      if (!emEntrar) window.location.replace(`${BASE_PATH}/entrar/?motivo=link-expirado`);
+      return;
+    }
+    // Link de confirmação do cadastro: leva para /entrar mantendo o token, que conclui o cadastro.
+    if (hash.includes("type=signup") && !emEntrar) {
+      window.location.replace(`${BASE_PATH}/entrar/?motivo=email-confirmado${hash}`);
       return;
     }
     registrarVisita();
