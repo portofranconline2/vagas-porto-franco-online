@@ -1,4 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
+import { assetUrl } from "@/lib/base-path";
 
 export function Footer() {
   const year = new Date().getFullYear();
@@ -6,7 +8,8 @@ export function Footer() {
     <footer className="mt-16 border-t border-slate-200 bg-white">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3">
         <div>
-          <p className="font-bold text-brand-blue-dark">Vagas Porto Franco Online</p>
+          <Image src={assetUrl("/brand/logo-oficial.png")} alt="Porto Franco Online" width={136} height={89} unoptimized className="h-20 w-auto object-contain" />
+          <p className="mt-3 font-bold text-brand-blue-dark">Vagas Porto Franco Online</p>
           <p className="mt-2 text-sm text-muted">Portal de empregos de Porto Franco e região.</p>
         </div>
         <nav aria-label="Rodapé" className="flex flex-col gap-2 text-sm">
