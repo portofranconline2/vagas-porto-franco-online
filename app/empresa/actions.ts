@@ -98,3 +98,14 @@ export async function createJobAction(formData: FormData): Promise<string> {
 
   return "/empresa/?ok=vaga";
 }
+
+const UUID_VAGA = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Exclui uma vaga da própria empresa. Devolve "" em caso de sucesso, ou a mensagem de erro. */
+export async function excluirVagaAction(id: string): Promise<string> {
+  if (!UUID_VAGA.test(id)) return "Vaga inválida.";
+  const supabase = getBrowserSupabase();
+  if (!supabase) return "Serviço indisponível no momento.";
+  const { error } = await supabase.from("jobs").delete().eq("id", id);
+  return error ? "Não foi possível excluir a vaga. Tente de novo." : "";
+}

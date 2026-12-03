@@ -110,7 +110,11 @@ export async function setJobStatusAction(formData: FormData): Promise<Result> {
   const { supabase, adminId } = auth;
 
   const patch: Record<string, unknown> = { status };
-  if (status === "APPROVED") patch.published_at = new Date().toISOString();
+  if (status === "APPROVED") {
+    const agora = new Date();
+    patch.published_at = agora.toISOString();
+    patch.expires_at = new Date(agora.getTime() + 5 * 24 * 60 * 60 * 1000).toISOString();
+  }
   const { error } = await supabase.from("jobs").update(patch).eq("id", id);
   if (error) return { ok: false, error: error.message };
 

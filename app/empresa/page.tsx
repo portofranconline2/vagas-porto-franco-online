@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { formatDate } from "@/lib/format";
+import { excluirVagaAction } from "@/app/empresa/actions";
 import { getBrowserSupabase } from "@/lib/supabase/browser";
 import { useRequireRole } from "@/lib/use-require-role";
 
@@ -147,6 +148,17 @@ function EmpresaContent() {
               <li key={j.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
                 <span className="font-semibold text-ink">{j.title}</span>
                 <span className="text-sm text-muted">{JOB_STATUS[j.status] ?? j.status} · {formatDate(j.created_at)}</span>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const erro = await excluirVagaAction(j.id);
+                    if (erro) { alert(erro); return; }
+                    setJobs((atuais) => atuais.filter((x) => x.id !== j.id));
+                  }}
+                  className="rounded-lg border border-red-300 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
+                >
+                  Excluir vaga
+                </button>
               </li>
             ))}
           </ul>

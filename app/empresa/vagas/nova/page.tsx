@@ -7,6 +7,7 @@ import { CATEGORY_OPTIONS, CITY_OPTIONS } from "@/lib/reference";
 import { CONTRACT_OPTIONS, WORK_MODEL_OPTIONS } from "@/lib/search";
 import { useRequireRole } from "@/lib/use-require-role";
 import { ExampleBox } from "@/components/ExampleBox";
+import { VagaInteligente } from "@/components/VagaInteligente";
 
 const field = "h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-ink focus:border-brand-blue";
 const area = "rounded-xl border border-slate-200 bg-white p-3 text-sm text-ink focus:border-brand-blue";
@@ -48,6 +49,10 @@ function NovaVagaContent() {
           <li><span className="text-muted">Descrição:</span> Atender clientes por telefone e WhatsApp, organizar arquivos e emitir notas. Horário comercial, de segunda a sexta.</li>
         </ul>
       </ExampleBox>
+
+      <VagaInteligente />
+
+      <p className="text-xs text-muted">A vaga fica publicada por 5 dias depois de aprovada. Depois disso, sai do site automaticamente.</p>
 
       <form onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5 sm:col-span-2"><label className={label} htmlFor="title">Título da vaga</label>
