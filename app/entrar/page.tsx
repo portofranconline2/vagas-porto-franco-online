@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, type FormEvent } from "react";
-import { continuarAposConfirmacaoAction, reenviarConfirmacaoAction, signInAction } from "@/app/entrar/actions";
+import { continuarAposConfirmacaoAction, entrarComGoogleAction, reenviarConfirmacaoAction, signInAction } from "@/app/entrar/actions";
 
 const MENSAGENS: Record<string, string> = {
   dados: "Informe e-mail e senha.",
@@ -13,6 +13,7 @@ const MENSAGENS: Record<string, string> = {
   candidatura: "Entre ou crie sua conta para se candidatar à vaga.",
   "confirmar-email": "Enviamos um link de confirmação para o seu e-mail. Abra o link e depois entre aqui.",
   "email-confirmado": "E-mail confirmado! Concluindo o seu cadastro…",
+  google: "Entrando com Google…",
   "nao-confirmado": "Seu e-mail ainda não foi confirmado. Abra o link que enviamos (veja também a caixa de spam) ou peça um novo abaixo.",
   "link-expirado": "Este link de confirmação expirou ou já foi usado. Peça um novo e-mail abaixo.",
   configuracao: "Serviço indisponível no momento.",
@@ -34,7 +35,7 @@ function EntrarContent() {
 
   // Abriu o link do e-mail: a sessão já existe, então o cadastro é concluído e o usuário segue para a área dele.
   useEffect(() => {
-    if (motivo !== "email-confirmado") return;
+    if (motivo !== "email-confirmado" && motivo !== "google") return;
     let alive = true;
     continuarAposConfirmacaoAction().then((caminho) => {
       if (alive) router.replace(caminho);
@@ -43,6 +44,10 @@ function EntrarContent() {
       alive = false;
     };
   }, [motivo, router]);
+
+  async function entrarGoogle() {
+    setRetorno(await entrarComGoogleAction());
+  }
 
   async function reenviar() {
     const email = (document.getElementById("email") as HTMLInputElement | null)?.value ?? "";
@@ -68,6 +73,12 @@ function EntrarContent() {
       {aviso && (
         <p role="alert" className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">{aviso}</p>
       )}
+
+      <button type="button" onClick={entrarGoogle} className="flex h-12 items-center justify-center gap-3 rounded-xl border border-[#30372f] bg-white/5 text-base font-bold text-white transition hover:bg-white/10">
+        <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.6 3.9-5.5 3.9-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.5 12 2.5 6.8 2.5 2.6 6.7 2.6 12s4.2 9.5 9.4 9.5c5.4 0 9-3.8 9-9.2 0-.6-.1-1.1-.2-1.6H12z"/></svg>
+        Continuar com Google
+      </button>
+      <div className="flex items-center gap-3 text-xs uppercase tracking-widest text-muted"><span className="h-px flex-1 bg-[#30372f]" />ou<span className="h-px flex-1 bg-[#30372f]" /></div>
 
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">

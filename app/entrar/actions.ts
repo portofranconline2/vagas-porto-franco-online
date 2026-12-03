@@ -70,6 +70,17 @@ export async function continuarAposConfirmacaoAction(): Promise<string> {
   return user?.role === "admin" ? "/admin/" : "/candidato/";
 }
 
+/** Inicia o login com Google. O Google volta para /entrar, que conclui o cadastro (ver continuarAposConfirmacaoAction). */
+export async function entrarComGoogleAction(): Promise<string | null> {
+  const supabase = getBrowserSupabase();
+  if (!supabase) return "Serviço indisponível no momento.";
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: `${getSiteUrl()}${BASE_PATH}/entrar/?motivo=google` },
+  });
+  return error ? "Não foi possível entrar com Google agora. Tente de novo em instantes." : null;
+}
+
 /** Reenvia o e-mail de confirmação. Devolve a mensagem para a tela. */
 export async function reenviarConfirmacaoAction(email: string): Promise<string> {
   const e = cleanText(email, 120);
