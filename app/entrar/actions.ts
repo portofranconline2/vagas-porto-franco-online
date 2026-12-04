@@ -1,7 +1,7 @@
 import { getCurrentUser } from "@/lib/session";
 import { motivoDoErroDeLogin, mensagemDeReenvio } from "@/lib/auth-messages";
 import { BASE_PATH } from "@/lib/base-path";
-import { getSiteUrl } from "@/lib/env";
+import { getSiteUrl, getSupabaseConfig } from "@/lib/env";
 import { getBrowserSupabase } from "@/lib/supabase/browser";
 import { cleanText } from "@/lib/validate";
 
@@ -74,11 +74,33 @@ export async function continuarAposConfirmacaoAction(): Promise<string> {
 export async function entrarComGoogleAction(): Promise<string | null> {
   const supabase = getBrowserSupabase();
   if (!supabase) return "Serviço indisponível no momento.";
+  // Antes de redirecionar, confere se o Google está ativado no projeto (evita a página de erro do Supabase)
+  const config = getSupabaseConfig();
+  if (config) {
+    try {
+      const resposta = await fetch(`${config.url}/auth/v1/settings`, { headers: { apikey: config.anonKey } });
+      const ajustes = (await resposta.json()) as { external?: { google?: boolean } };
+      if (ajustes.external?.google === false) return "O login com Google ainda não está ativado. Entre com e-mail e senha por enquanto.";
+    } catch {
+      // se não conseguir conferir, segue o fluxo normal
+    }
+  }
   const { error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: { redirectTo: `${getSiteUrl()}${BASE_PATH}/entrar/?motivo=google` },
   });
   return error ? "Não foi possível entrar com Google agora. Tente de novo em instantes." : null;
+}
+
+/** Envia o link para criar uma nova senha. Devolve a mensagem para a tela. */
+export async function pedirRecuperacaoAction(email: string): Promise<string> {
+  const e = cleanText(email, 120);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return "Digite o e-mail da sua conta para receber o link.";
+  const supabase = getBrowserSupabase();
+  if (!supabase) return "Serviço indisponível no momento.";
+  const { error } = await supabase.auth.resetPasswordForEmail(e, { redirectTo: `${getSiteUrl()}${BASE_PATH}/redefinir-senha/` });
+  if (error) return mensagemDeReenvio(error.message);
+  return "Se existir uma conta com esse e-mail, enviamos o link para criar uma nova senha. Veja também a caixa de spam.";
 }
 
 /** Reenvia o e-mail de confirmação. Devolve a mensagem para a tela. */

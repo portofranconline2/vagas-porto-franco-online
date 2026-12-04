@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, type FormEvent } from "react";
-import { continuarAposConfirmacaoAction, entrarComGoogleAction, reenviarConfirmacaoAction, signInAction } from "@/app/entrar/actions";
+import { continuarAposConfirmacaoAction, entrarComGoogleAction, pedirRecuperacaoAction, reenviarConfirmacaoAction, signInAction } from "@/app/entrar/actions";
 
 const MENSAGENS: Record<string, string> = {
   dados: "Informe e-mail e senha.",
@@ -95,6 +95,11 @@ function EntrarContent() {
           {sending ? "Entrando…" : "Entrar"}
         </button>
       </form>
+
+      <button type="button" onClick={async () => setRetorno(await pedirRecuperacaoAction((document.getElementById("email") as HTMLInputElement | null)?.value ?? ""))} className="text-center text-sm font-semibold text-brand-blue-dark hover:underline">
+        Esqueci minha senha
+      </button>
+      {retorno && !PEDE_REENVIO.includes(motivo) && <p role="status" className="text-center text-sm text-ink">{retorno}</p>}
 
       {PEDE_REENVIO.includes(motivo) && (
         <div className="flex flex-col gap-2 rounded-xl bg-surface p-4 text-sm">

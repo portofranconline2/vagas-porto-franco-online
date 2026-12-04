@@ -9,6 +9,9 @@ const IMAGE_TYPES: Record<string, string> = { "image/png": "png", "image/jpeg": 
 const JOB_STATUS = ["PENDING", "APPROVED", "PAUSED", "CLOSED", "REJECTED", "CHANGES_REQUESTED", "SUSPENDED"] as const;
 const COMPANY_STATUS = ["PENDENTE", "APROVADA", "VERIFIED", "REJEITADA", "SUSPENSA"] as const;
 
+import { slugify } from "@/lib/format";
+import { parseJobForm } from "@/lib/job-form";
+
 type Result = { ok: true } | { ok: false; error: string };
 
 function text(form: FormData, name: string): string {
@@ -151,5 +154,59 @@ export async function setCompanyStatusAction(formData: FormData): Promise<Result
   if (error) return { ok: false, error: error.message };
 
   await logAction(supabase, adminId, `empresa.${status.toLowerCase()}`, "companies", id, {});
+  return { ok: true };
+}
+
+/** Admin publica uma vaga para qualquer empresa. Entra aprovada e expira em 5 dias. */
+export async function adminCreateJobAction(formData: FormData): Promise<Result> {
+  const auth = await requireAdminClient();
+  if ("error" in auth) return { ok: false, error: auth.error };
+  const { supabase, adminId } = auth;
+
+  const companyId = typeof formData.get("company_id") === "string" ? (formData.get("company_id") as string) : "";
+  if (!UUID.test(companyId)) return { ok: false, error: "Escolha a empresa da vaga." };
+
+  const parsed = parseJobForm(formData);
+  if (!parsed.ok) return { ok: false, error: parsed.error };
+  const job = parsed.data;
+
+  const [{ data: category }, { data: city }] = await Promise.all([
+    supabase.from("job_categories").select("id").eq("slug", job.categorySlug).maybeSingle(),
+    supabase.from("cities").select("id").eq("slug", job.citySlug).maybeSingle(),
+  ]);
+  if (!category || !city) return { ok: false, error: "Categoria ou cidade inválida." };
+
+  const agora = new Date();
+  const sufixo = Math.random().toString(36).slice(2, 7);
+  const { data, error } = await supabase
+    .from("jobs")
+    .insert({
+      company_id: companyId,
+      category_id: category.id,
+      city_id: city.id,
+      title: job.title,
+      slug: `${slugify(job.title) || "vaga"}-${sufixo}`,
+      neighborhood: job.neighborhood || null,
+      contract_type: job.contract,
+      work_model: job.workModel,
+      salary_min: job.salaryMin,
+      salary_max: job.salaryMax,
+      positions: job.positions,
+      deadline: job.deadline,
+      description: job.description,
+      responsibilities: job.responsibilities || null,
+      requirements: job.requirements || null,
+      benefits: job.benefits || null,
+      education_level: job.educationLevel || null,
+      experience: job.experience || null,
+      status: "APPROVED",
+      published_at: agora.toISOString(),
+      expires_at: new Date(agora.getTime() + 5 * 24 * 60 * 60 * 1000).toISOString(),
+    })
+    .select("id")
+    .single();
+  if (error) return { ok: false, error: `Não foi possível publicar a vaga: ${error.message}` };
+
+  await logAction(supabase, adminId, "vaga.criar", "jobs", data?.id ?? "", {});
   return { ok: true };
 }
