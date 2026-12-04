@@ -53,6 +53,14 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="pt-BR" style={themeVars(DEFAULT_SITE_CONTENT.theme)}>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;800&family=Manrope:wght@400;600;700;800&display=swap"
+        />
+      </head>
       <body className="min-h-screen font-sans antialiased">
         <a
           href="#conteudo"

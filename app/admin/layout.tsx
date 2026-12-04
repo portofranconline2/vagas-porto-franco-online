@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { caminhoComBase } from "@/lib/base-path";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { signOutAction } from "@/app/entrar/actions";
@@ -23,7 +24,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   if (!user) return <p className="text-sm text-muted">Verificando acesso…</p>;
 
   async function sair() {
-    router.push(await signOutAction());
+    router.push(caminhoComBase(await signOutAction()));
   }
 
   return (

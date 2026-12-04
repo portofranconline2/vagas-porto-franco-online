@@ -1,5 +1,7 @@
 "use client";
 
+import { caminhoComBase } from "@/lib/base-path";
+
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, type FormEvent } from "react";
@@ -38,7 +40,7 @@ function EntrarContent() {
     if (motivo !== "email-confirmado" && motivo !== "google") return;
     let alive = true;
     continuarAposConfirmacaoAction().then((caminho) => {
-      if (alive) router.replace(caminho);
+      if (alive) router.replace(caminhoComBase(caminho));
     });
     return () => {
       alive = false;
@@ -60,7 +62,7 @@ function EntrarContent() {
     const form = new FormData(e.currentTarget);
     if (destino) form.set("next", destino);
     const proximo = await signInAction(form);
-    router.push(proximo);
+    router.push(caminhoComBase(proximo));
   }
 
   return (

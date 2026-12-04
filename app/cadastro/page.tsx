@@ -1,5 +1,7 @@
 "use client";
 
+import { caminhoComBase } from "@/lib/base-path";
+
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, type FormEvent } from "react";
@@ -35,7 +37,7 @@ function CadastroContent() {
     e.preventDefault();
     setSending(true);
     const proximo = await signUpCandidateAction(new FormData(e.currentTarget));
-    router.push(proximo);
+    router.push(caminhoComBase(proximo));
   }
 
   return (

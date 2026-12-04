@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import url("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;800&family=Manrope:wght@400;600;700;800&display=swap");
 
 /* Cores do tema vêm de variáveis CSS. O admin altera os valores no painel,
    e o layout injeta os valores salvos no <html>. Os padrões seguem o visual escuro da Máquina de Reels. */

@@ -1,5 +1,7 @@
 "use client";
 
+import { caminhoComBase } from "@/lib/base-path";
+
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Suspense, useEffect, useState, type FormEvent } from "react";
@@ -90,7 +92,7 @@ function VagaContent() {
     e.preventDefault();
     setSending(true);
     const destino = await applyToJobAction(new FormData(e.currentTarget));
-    router.push(destino);
+    router.push(caminhoComBase(destino));
   }
 
   return (

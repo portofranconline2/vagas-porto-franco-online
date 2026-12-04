@@ -1,5 +1,7 @@
 "use client";
 
+import { caminhoComBase } from "@/lib/base-path";
+
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, type FormEvent } from "react";
 import { registerCompanyAction } from "@/app/empresa/actions";
@@ -40,7 +42,7 @@ function EmpresaCadastroContent() {
     e.preventDefault();
     setSending(true);
     const destino = await registerCompanyAction(new FormData(e.currentTarget));
-    router.push(destino);
+    router.push(caminhoComBase(destino));
   }
 
   return (
